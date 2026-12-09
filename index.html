@@ -4,7 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Long-Tail Mortality Atlas — Solana Token Survival &amp; Risk Analytics</title>
-<meta name="description" content="Cohort activity, launchpad divergence, onchain authority verification, and statistical caveats across 1,247 Solana tokens using CoinGecko onchain data and Solana RPC.">
+<meta name="description" content="Across 1,247 Solana tokens from 5 CoinGecko strata: 27.1% (159/587) active at ≥7d, 24.6% (135/548) at ≥30d, plus Paste-a-Mint survival forecasting and Solana RPC authority checks.">
+<link rel="canonical" href="https://kamfaichoi.github.io/long-tail-mortality-atlas/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Long-Tail Mortality Atlas — Solana Token Survival &amp; Risk Analytics">
+<meta property="og:description" content="Only 27.1% (159/587) of Solana pools aged ≥7d remain active across 1,247 tokens (5 CoinGecko strata). Check any mint's cohort survival and onchain authorities.">
+<meta property="og:url" content="https://kamfaichoi.github.io/long-tail-mortality-atlas/">
+<meta property="og:image" content="https://kamfaichoi.github.io/long-tail-mortality-atlas/screenshots/dashboard-live.png">
+<meta property="og:image:alt" content="Long-Tail Mortality Atlas dashboard showing 1,247 Solana tokens, 7d/30d survival rates, and Paste-a-Mint calculator">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Long-Tail Mortality Atlas — Solana Token Survival &amp; Risk Analytics">
+<meta name="twitter:description" content="27.1% (159/587) 7d active across 1,247 Solana tokens (5 CoinGecko strata). Orca 61.3% vs pump-fun 0.0%. Check any mint.">
+<meta name="twitter:image" content="https://kamfaichoi.github.io/long-tail-mortality-atlas/screenshots/dashboard-live.png">
 <style>
 :root{
   --bg:#f4f5f7;--card:#ffffff;--ink:#16181d;--mut:#5c6270;--line:#e2e5eb;
@@ -20,17 +31,21 @@ header{margin-bottom:18px}
 h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.025em;margin:0 0 8px;line-height:1.15}
 h2{font-size:19px;margin:0 0 10px;letter-spacing:-.015em}
 h3{font-size:15px;margin:0 0 6px}
-.sub{color:var(--mut);max-width:820px;margin:0 0 14px;font-size:15px}
+.sub{color:var(--mut);max-width:860px;margin:0 0 12px;font-size:15px}
 .meta-strip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 .badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#fff;border:1px solid var(--line);color:var(--ink)}
 .badge.acc{background:var(--acc-soft);border-color:#c6ddff;color:#004c99}
 .badge.warn{background:var(--amb-soft);border-color:#f3d299;color:var(--amb)}
+.badge.good{background:var(--grn-soft);border-color:#b7e1c7;color:var(--grn)}
+.badge.bad{background:var(--red-soft);border-color:#f5b7b7;color:var(--red)}
 .banner{display:none;background:var(--amb-soft);border:1px solid #f0c36d;color:#7a4a00;border-radius:12px;padding:11px 14px;font-weight:600;margin-bottom:16px}
 .banner.err{background:var(--red-soft);border-color:#f5b7b7;color:var(--red)}
 .loading{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px;color:var(--mut);font-weight:500}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:14px}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:14px}
 .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.grid-2 .card{margin-bottom:0}
 .kpi{margin:0;padding:15px 16px}
 .kpi .v{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
 .kpi .l{color:var(--mut);font-size:12.5px;margin-top:4px}
@@ -57,6 +72,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 button.ghost{background:#fff;color:var(--acc)}
 button.chip{background:#f1f3f6;color:var(--ink);border-color:var(--line);font-size:12px;padding:5px 10px;font-weight:500}
 button.chip:hover{background:#e6eaf0}
+button.chip.active{background:var(--acc);color:#fff;border-color:var(--acc)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:8px}
 .sw{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
@@ -73,11 +89,28 @@ button.chip:hover{background:#e6eaf0}
 .hz td:first-child{font-weight:600}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;word-break:break-all}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.brief-box{border-left:4px solid var(--acc);background:linear-gradient(180deg,#ffffff,#f9fbff)}
+.brief-list{margin:8px 0 12px;padding-left:18px;font-size:14px}
+.brief-list li{margin-bottom:4px}
+.status-msg{font-size:12.5px;font-weight:600;color:var(--grn)}
+.waffle-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;max-width:340px;margin:10px 0}
+.waffle-dot{aspect-ratio:1/1;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;line-height:1;user-select:none}
+.waffle-dot.active{background:var(--grn);color:#fff;border:1.5px solid #0f5132}
+.waffle-dot.inactive{background:#eef0f4;color:#6c757d;border:1.5px dashed #bcc3ce}
+.waffle-swatch{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;font-size:10px;font-weight:700;vertical-align:middle;margin-right:5px}
+.lp-bar-item{margin-bottom:9px}
+.lp-bar-item:last-child{margin-bottom:0}
+.lp-bar-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;margin-bottom:3px}
+.embed-only{display:none}
+body.embed-mode .wrap{padding:12px 12px 24px}
+body.embed-mode .non-embed{display:none !important}
+body.embed-mode .embed-only{display:inline-flex}
 @media (max-width:640px){
   .wrap{padding:16px 12px 48px}
   .card{padding:14px}
   .bar-row{grid-template-columns:1fr;gap:4px}
   .kpi .v{font-size:24px}
+  .waffle-grid{max-width:100%;gap:4px}
 }
 </style>
 </head>
@@ -85,21 +118,25 @@ button.chip:hover{background:#e6eaf0}
 <div class="wrap">
   <header>
     <h1>Long-Tail Mortality Atlas</h1>
-    <p class="sub">Across <strong id="heroCount">1,247 Solana tokens</strong> sampled from 5 CoinGecko megafilter strata, how many remain active past 1, 7, and 30 days — and which launchpads, reserve regimes, and onchain flags separate active pools from dead ones?</p>
+    <p class="sub" id="heroLead">Only <strong>27.1% (159/587)</strong> of Solana pools aged ≥7d remain active across <strong id="heroCount">1,247 Solana tokens</strong> (5 CoinGecko megafilter strata): established CLMMs retain 38–61%, while bonding/meme DEXs fall below 5%.</p>
     <div class="meta-strip" id="metaStrip">
       <span class="badge acc" id="snapDateBadge">Loading snapshot…</span>
+      <span class="badge" id="freshnessBadge" title="Fresh <=48h, Aging >48h-7d, Stale >7d">Checking age…</span>
       <span class="badge" id="sampleFrameBadge">5 CoinGecko strata · not a random launch cohort</span>
       <span class="badge" id="rpcBadge">Solana RPC authority check</span>
+      <a class="badge acc embed-only" href="https://kamfaichoi.github.io/long-tail-mortality-atlas/" target="_blank" rel="noopener">Open full Atlas ↗</a>
     </div>
-    <div class="row">
-      <button id="dlCsvTop" type="button">Download cohort CSV</button>
+    <div class="row non-embed">
+      <button id="heroPasteCta" type="button">Check a Mint (Paste-a-Mint)</button>
+      <button class="ghost" id="dlCsvTop" type="button">Download cohort CSV</button>
       <button class="ghost" id="dlJsonTop" type="button">Download cohort JSON</button>
-      <span class="mut">Full token-level dataset — re-cut every threshold yourself.</span>
+      <span class="mut">Zero-build · CoinGecko Onchain API + Solana RPC · full dataset.</span>
     </div>
   </header>
 
   <div class="loading" id="loadingBox" role="status" aria-live="polite">Loading CoinGecko snapshot data…</div>
   <div class="banner" id="sampleBanner" role="alert">SAMPLE DATA — synthetic placeholder with the production schema. Run <span class="mono">scripts/fetch_snapshot.py</span> with a CoinGecko API key to replace it with live data. Do not quote these numbers.</div>
+  <div class="banner" id="staleBanner" role="alert"></div>
   <div class="banner err" id="errorBox" role="alert"></div>
 
   <main id="appMain" hidden>
@@ -107,17 +144,56 @@ button.chip:hover{background:#e6eaf0}
       <div class="grid" id="kpis"></div>
     </section>
 
-    <section aria-label="Key analytical findings">
-      <div class="grid-3" id="insights"></div>
+    <section class="card brief-box" id="briefSection" aria-labelledby="briefHeading">
+      <div class="row" style="justify-content:space-between">
+        <h2 id="briefHeading" style="margin:0">Daily Mortality Brief</h2>
+        <span class="mut" id="briefMeta"></span>
+      </div>
+      <div id="briefBody"></div>
+      <div class="row">
+        <button id="copyXBtn" type="button">Copy for X (≤280 chars)</button>
+        <button class="ghost" id="copyEmbedBtn" type="button">Copy embed code</button>
+        <span class="status-msg" id="briefStatus" role="status" aria-live="polite"></span>
+      </div>
+      <div id="copyFallbackWrap" style="display:none;margin-top:8px">
+        <label class="mut" for="copyFallbackInput">Manual copy fallback:</label>
+        <input id="copyFallbackInput" type="text" readonly style="width:100%;margin-top:4px" class="mono">
+      </div>
     </section>
 
-    <section class="card calc" aria-labelledby="calcHeading">
+    <section class="grid-2" aria-label="Activity icon array and launchpad survival">
+      <div class="card" id="waffleSection" aria-labelledby="waffleHeading">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <h2 id="waffleHeading" style="margin:0">100-Token Survival Icon Array</h2>
+          <div class="row" style="gap:6px">
+            <button type="button" class="chip active" id="waffle7Btn" aria-pressed="true">7d (159/587)</button>
+            <button type="button" class="chip" id="waffle30Btn" aria-pressed="false">30d (135/548)</button>
+          </div>
+        </div>
+        <p class="mut" id="waffleSummary" style="margin:0 0 6px"></p>
+        <div id="waffleGrid" class="waffle-grid" role="img" aria-label="100-dot icon array"></div>
+        <div class="legend" id="waffleLegend">
+          <span><span class="waffle-swatch" style="background:var(--grn);color:#fff;border:1.5px solid #0f5132">●</span>Active (reserve ≥ $1k &amp; 24h vol ≥ $100)</span>
+          <span><span class="waffle-swatch" style="background:#eef0f4;color:#6c757d;border:1.5px dashed #bcc3ce">×</span>Inactive</span>
+        </div>
+      </div>
+
+      <div class="card" id="launchpadBarsSection" aria-labelledby="lpBarsHeading">
+        <h2 id="lpBarsHeading">7-Day Survival by Launchpad (Scannable)</h2>
+        <p class="mut" style="margin:0 0 10px">Horizon-eligible tokens aged ≥7d with 95% Wilson CIs. Groups with n &lt; 20 are flagged <span class="pill mid">Low n</span>.</p>
+        <div id="lpBars"></div>
+      </div>
+    </section>
+
+    <section class="card calc" id="calcSection" aria-labelledby="calcHeading">
       <h2 id="calcHeading">Paste-a-Mint Live Survival Calculator</h2>
       <p class="mut" style="margin-top:0">Paste any Solana mint address. If it is in the snapshot we load its measured profile; otherwise we forecast from the selected launchpad &amp; reserve cohort using <strong>Empirical Bayes shrinkage</strong> (small samples shrink toward the cohort prior, never predicting 100% certainty) and check mint/freeze authority live via Solana RPC.</p>
       <div class="row">
         <label for="calcMint" class="sr-only">Solana mint address</label>
         <input type="text" id="calcMint" placeholder="Paste Solana mint address (32–44 base58 chars)…">
         <button id="calcBtn" type="button">Forecast survival</button>
+        <button class="ghost" id="copyMintLinkBtn" type="button">Copy mint link</button>
+        <span class="status-msg" id="mintLinkStatus" role="status" aria-live="polite"></span>
       </div>
       <div class="row" style="margin-top:8px" id="quickExamples"></div>
       <div class="row" style="margin-top:10px">
@@ -129,7 +205,11 @@ button.chip:hover{background:#e6eaf0}
       <div id="calcOut" style="margin-top:14px" aria-live="polite"></div>
     </section>
 
-    <section class="card" aria-labelledby="curveHeading">
+    <section aria-label="Key analytical findings" class="non-embed">
+      <div class="grid-3" id="insights"></div>
+    </section>
+
+    <section class="card non-embed" id="curveSection" aria-labelledby="curveHeading">
       <h2 id="curveHeading">Cohort activity curves &amp; fixed-denominator monotonicity</h2>
       <div class="row">
         <label class="mut" for="curveMode">View</label>
@@ -146,7 +226,7 @@ button.chip:hover{background:#e6eaf0}
       <div class="callout info" id="curveCallout"></div>
     </section>
 
-    <section class="card" aria-labelledby="kmHeading">
+    <section class="card non-embed" id="kmSection" aria-labelledby="kmHeading">
       <h2 id="kmHeading">Strict vs. Standard activity sensitivity (Kaplan–Meier status)</h2>
       <div class="row" id="kmControls">
         <label class="mut" for="deathDef">Definition</label>
@@ -162,7 +242,7 @@ button.chip:hover{background:#e6eaf0}
       <p class="mut" id="kmExplain" style="margin-bottom:0"></p>
     </section>
 
-    <section class="card" aria-labelledby="causeHeading">
+    <section class="card non-embed" id="causeSection" aria-labelledby="causeHeading">
       <h2 id="causeHeading">Observed inactivity &amp; failure-mode breakdown</h2>
       <div class="row">
         <label class="mut" for="failureScope">Scope</label>
@@ -176,13 +256,13 @@ button.chip:hover{background:#e6eaf0}
       <div class="callout" id="phantomCallout"></div>
     </section>
 
-    <section class="card" aria-labelledby="gtHeading">
+    <section class="card non-embed" id="gtSection" aria-labelledby="gtHeading">
       <h2 id="gtHeading">GT Score coverage &amp; selection audit</h2>
       <div id="gtChart"></div>
       <div class="callout" id="gtCallout"></div>
     </section>
 
-    <section class="card" aria-labelledby="groupHeading">
+    <section class="card non-embed" id="groupSection" aria-labelledby="groupHeading">
       <h2 id="groupHeading">Activity by group (1 / 7 / 30 days, with 95% Wilson CIs)</h2>
       <div class="row">
         <label class="mut" for="groupBy">Group by</label>
@@ -197,13 +277,13 @@ button.chip:hover{background:#e6eaf0}
       <p class="mut" style="margin-bottom:0">“Active” = pool reserve ≥ <span id="aliveDef"></span> at observation. Tokens younger than a horizon are excluded from that horizon's denominator. Groups with n &lt; 20 at 7d are flagged <span class="pill mid">Low n</span> and excluded from rankings.</p>
     </section>
 
-    <section class="card" aria-labelledby="flagHeading">
+    <section class="card non-embed" id="flagSection" aria-labelledby="flagHeading">
       <h2 id="flagHeading">Authority &amp; red-flag analysis (Simpson's paradox check)</h2>
       <div class="table-wrap" id="flagTable"></div>
       <div class="callout" id="flagCallout"></div>
     </section>
 
-    <section class="card" aria-labelledby="lookupHeading">
+    <section class="card non-embed" id="lookupSection" aria-labelledby="lookupHeading">
       <h2 id="lookupHeading">Token lookup</h2>
       <div class="row">
         <label for="q" class="sr-only">Search token symbol or mint address</label>
@@ -214,7 +294,7 @@ button.chip:hover{background:#e6eaf0}
       <div id="detail" aria-live="polite"></div>
     </section>
 
-    <section class="card" aria-labelledby="cardHeading">
+    <section class="card non-embed" id="cardSection" aria-labelledby="cardHeading">
       <h2 id="cardHeading">Shareable cohort card</h2>
       <div class="row">
         <label for="cardGroup" class="sr-only">Select cohort for shareable card</label>
@@ -225,7 +305,7 @@ button.chip:hover{background:#e6eaf0}
       <div id="cardPreview" style="margin-top:14px"></div>
     </section>
 
-    <section class="card" aria-labelledby="methodHeading">
+    <section class="card non-embed" id="methodSection" aria-labelledby="methodHeading">
       <h2 id="methodHeading">Methodology, data sources &amp; limitations</h2>
       <div id="method" class="mut" style="font-size:14px;color:var(--ink)"></div>
     </section>
@@ -571,13 +651,69 @@ function shrunkForecast(list,h,prior){
   return {raw:s.rate,shrunk:clamped,n:s.n,alive:s.alive,ci:s.ci};
 }
 
+const CANONICAL_DEMO_URL="https://kamfaichoi.github.io/long-tail-mortality-atlas/";
+const EMBED_IFRAME_HTML=`<iframe src="${CANONICAL_DEMO_URL}?embed=1" title="Long-Tail Mortality Atlas — Solana Token Survival" loading="lazy" width="100%" height="720" style="border:1px solid #e2e5eb;border-radius:12px;"></iframe>`;
+
+async function copyTextWithFallback(text,statusEl,successLabel,fallbackWrapId,fallbackInputId){
+  let copied=false;
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(text);
+      copied=true;
+    }
+  }catch(_){}
+  if(!copied){
+    try{
+      const ta=document.createElement("textarea");
+      ta.value=text;
+      ta.setAttribute("readonly","");
+      ta.style.position="fixed";
+      ta.style.left="-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      copied=document.execCommand("copy");
+      document.body.removeChild(ta);
+    }catch(_){}
+  }
+  if(copied){
+    statusEl.style.color="var(--grn)";
+    statusEl.textContent=successLabel;
+    if(fallbackWrapId)$(fallbackWrapId).style.display="none";
+  }else{
+    statusEl.style.color="var(--amb)";
+    statusEl.textContent="Clipboard blocked — copy from box below.";
+    if(fallbackWrapId&&fallbackInputId){
+      $(fallbackWrapId).style.display="block";
+      $(fallbackInputId).value=text;
+      $(fallbackInputId).focus();
+      $(fallbackInputId).select();
+    }
+  }
+}
+
+function syncMintUrl(mint){
+  try{
+    const u=new URL(location.href);
+    if(mint&&BASE58_RE.test(mint))u.searchParams.set("mint",mint);
+    else u.searchParams.delete("mint");
+    history.replaceState(null,"",u.pathname+(u.search||"")+(u.hash||""));
+  }catch(_){}
+}
+
+function buildMintShareUrl(){
+  const mint=$("calcMint").value.trim();
+  const base=(location.origin&&location.origin!=="null")?(location.origin+location.pathname):CANONICAL_DEMO_URL;
+  return mint&&BASE58_RE.test(mint)?`${base}?mint=${encodeURIComponent(mint)}`:base;
+}
+
 let calcCardSvg="";
-async function runCalc(){
+async function runCalc(syncUrl=true){
   const mint=$("calcMint").value.trim();
   if(mint&&!BASE58_RE.test(mint)){
     $("calcOut").innerHTML=`<div class="callout" style="background:var(--red-soft);border-color:#f5b7b7;color:var(--red)">Invalid Solana mint format: expected 32–44 base58 characters (no 0, O, I, or l).</div>`;
     return;
   }
+  if(syncUrl)syncMintUrl(mint);
   const found=mint?TOKENS.find(t=>t.address===mint):null;
   let rpcNote="";
   if(mint&&!found){
@@ -747,7 +883,141 @@ function setupQuickExamples(){
   });
 }
 
+function computeFreshness(raw){
+  if(!raw||typeof raw!=="string")return {label:"Updated: unknown",badgeText:"Unknown age",cls:"warn",staleMsg:""};
+  const hasTime=raw.includes("T");
+  if(!hasTime){
+    return {label:`Updated ${raw.slice(0,10)} (date only)`,badgeText:"Date only · not live",cls:"warn",staleMsg:""};
+  }
+  const ts=Date.parse(raw);
+  if(Number.isNaN(ts))return {label:`Updated ${raw}`,badgeText:"Unparsed timestamp",cls:"warn",staleMsg:""};
+  const d=new Date(ts);
+  const pad=n=>String(n).padStart(2,"0");
+  const utcStr=`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} UTC`;
+  const ageH=Math.max(0,(Date.now()-ts)/36e5);
+  const ageLabel=ageH<1?"<1h ago":ageH<48?`${Math.round(ageH)}h ago`:`${(ageH/24).toFixed(1)}d ago`;
+  if(ageH<=48){
+    return {label:`Updated ${utcStr} · ${ageLabel}`,badgeText:`Fresh (${ageLabel})`,cls:"good",staleMsg:""};
+  }
+  if(ageH<=168){
+    return {label:`Updated ${utcStr} · ${ageLabel}`,badgeText:`Aging (${ageLabel})`,cls:"warn",staleMsg:""};
+  }
+  return {
+    label:`Updated ${utcStr} · ${ageLabel}`,
+    badgeText:`Stale (${ageLabel})`,
+    cls:"bad",
+    staleMsg:`Stale snapshot warning: data is ${ageLabel} old (>7d). Re-run scripts/fetch_snapshot.py for fresh CoinGecko + Solana RPC observations.`
+  };
+}
+
+function renderFreshness(){
+  const f=computeFreshness(SNAP?.meta?.generated_at);
+  $("snapDateBadge").textContent=`${f.label} · n=${TOKENS.length.toLocaleString()}`;
+  const fb=$("freshnessBadge");
+  fb.textContent=f.badgeText;
+  fb.className=`badge ${f.cls}`;
+  if(f.staleMsg){
+    $("staleBanner").textContent=f.staleMsg;
+    $("staleBanner").style.display="block";
+  }else{
+    $("staleBanner").style.display="none";
+  }
+}
+
+let LATEST_X_TEXT="";
+function renderBrief(){
+  const s7=survival(TOKENS,7), s30=survival(TOKENS,30);
+  const g=groups("launchpad");
+  const ranked=Object.entries(g)
+    .map(([k,v])=>({k,r:survival(v,7)}))
+    .filter(x=>x.r.n>=20)
+    .sort((a,b)=>b.r.rate-a.r.rate);
+  const best=ranked[0], worst=ranked[ranked.length-1];
+  const phantomCount=TOKENS.filter(isPhantom).length;
+  const snapDate=(SNAP.meta.generated_at||"").slice(0,10);
+
+  $("briefMeta").textContent=`Snapshot ${snapDate} UTC · n=${TOKENS.length.toLocaleString()}`;
+  $("briefBody").innerHTML=`<ul class="brief-list">
+    <li><strong>Headline activity:</strong> <strong>${fmtPct(s7.rate)}</strong> (${s7.alive}/${s7.n}) active at ≥7d; <strong>${fmtPct(s30.rate)}</strong> (${s30.alive}/${s30.n}) at ≥30d (Standard: reserve ≥ $1k &amp; 24h vol ≥ $100).</li>
+    <li><strong>Launchpad spread (n ≥ 20 aged ≥7d):</strong> Best <strong>${best?`${esc(best.k)} ${fmtPct(best.r.rate)} (${best.r.alive}/${best.r.n})`:"—"}</strong> vs. weakest <strong>${worst?`${esc(worst.k)} ${fmtPct(worst.r.rate)} (${worst.r.alive}/${worst.r.n})`:"—"}</strong>.</li>
+    <li><strong>Phantom / ghost reserves:</strong> <strong>${phantomCount}</strong> pools report ≥$10M reserve with &lt;$100 24h volume (stale CLMM quotes).</li>
+    <li><strong>Sample caveat:</strong> 5 CoinGecko <span class="mono">/onchain/pools/megafilter</span> strata (not a random launch cohort); single snapshot (<span class="mono">death_day</span> null). <a href="${CANONICAL_DEMO_URL}" target="_blank" rel="noopener">Live Atlas ↗</a></li>
+  </ul>`;
+
+  const bestShort=best?`${best.k} ${best.r.rate.toFixed(1)}%`:"—";
+  const worstShort=worst?`${worst.k} ${worst.r.rate.toFixed(1)}%`:"—";
+  let x=`Solana Long-Tail Mortality (${snapDate}, n=${TOKENS.length.toLocaleString()}): 7d active ${s7.rate.toFixed(1)}% (${s7.alive}/${s7.n}), 30d ${s30.rate.toFixed(1)}% (${s30.alive}/${s30.n}). n>=20 @7d: ${bestShort} vs ${worstShort}. ${phantomCount} phantom >=$10M pools (<$100 vol). 5 strata caveat. ${CANONICAL_DEMO_URL}`;
+  if(x.length>280){
+    x=`Solana Mortality (${snapDate}, n=${TOKENS.length}): 7d ${s7.rate.toFixed(1)}% (${s7.alive}/${s7.n}), 30d ${s30.rate.toFixed(1)}% (${s30.alive}/${s30.n}). ${bestShort} vs ${worstShort}. ${phantomCount} phantom pools. 5 strata. ${CANONICAL_DEMO_URL}`;
+  }
+  LATEST_X_TEXT=x.slice(0,280);
+}
+
+let WAFFLE_H=7;
+function renderWaffle(horizon=WAFFLE_H){
+  WAFFLE_H=horizon;
+  const s7=survival(TOKENS,7), s30=survival(TOKENS,30);
+  $("waffle7Btn").textContent=`7d (${s7.alive}/${s7.n})`;
+  $("waffle30Btn").textContent=`30d (${s30.alive}/${s30.n})`;
+  $("waffle7Btn").classList.toggle("active",horizon===7);
+  $("waffle30Btn").classList.toggle("active",horizon===30);
+  $("waffle7Btn").setAttribute("aria-pressed",String(horizon===7));
+  $("waffle30Btn").setAttribute("aria-pressed",String(horizon===30));
+
+  const s=horizon===30?s30:s7;
+  const activeDots=Math.round(s.rate||0);
+  const label=`Icon array: ${activeDots} of 100 dots active, representing ${fmtPct(s.rate)} (${s.alive} of ${s.n} tokens aged ≥${horizon} days)`;
+  $("waffleSummary").innerHTML=`<strong>${activeDots}/100</strong> dots active — exact <strong>${horizon}d</strong> rate: <strong>${s.alive}/${s.n} = ${fmtPct(s.rate)}</strong> ${fmtCI(s.alive,s.n)}`;
+  const grid=$("waffleGrid");
+  grid.setAttribute("aria-label",label);
+  let html="";
+  for(let i=0;i<100;i++){
+    const isAct=i<activeDots;
+    html+=`<span class="waffle-dot ${isAct?"active":"inactive"}" aria-hidden="true">${isAct?"●":"×"}</span>`;
+  }
+  grid.innerHTML=html;
+}
+
+function renderLaunchpadBars(){
+  const g=groups("launchpad");
+  const rows=Object.entries(g)
+    .map(([name,list])=>({name,s7:survival(list,7),total:list.length}))
+    .filter(x=>x.s7.n>0)
+    .sort((a,b)=>{
+      const ra=a.s7.n>=20?1:0, rb=b.s7.n>=20?1:0;
+      if(ra!==rb)return rb-ra;
+      return (b.s7.rate||0)-(a.s7.rate||0);
+    });
+  $("lpBars").innerHTML=rows.map(({name,s7})=>{
+    const low=s7.n<20;
+    const col=low?"#9aa3b2":(s7.rate>=30?COLORS[2]:s7.rate>=10?COLORS[0]:COLORS[1]);
+    return `<div class="lp-bar-item">
+      <div class="lp-bar-head">
+        <span><strong>${esc(name)}</strong> <span class="mut">(n=${s7.n} aged ≥7d)</span> ${low?`<span class="pill mid">Low n</span>`:""}</span>
+        <span><strong>${fmtPct(s7.rate)}</strong> <span class="mut">(${s7.alive}/${s7.n}) ${fmtCI(s7.alive,s7.n)}</span></span>
+      </div>
+      <div class="bar-track" style="height:12px"><div class="bar-fill" style="height:12px;width:${(s7.rate||0).toFixed(1)}%;background:${col}"></div></div>
+    </div>`;
+  }).join("");
+}
+
+function setupQuickExamples(){
+  const active=TOKENS.find(t=>t.alive_7d===true&&t.launchpad==="raydium-clmm");
+  const dead=TOKENS.find(t=>t.alive_7d===false&&t.launchpad==="pumpswap");
+  const inst=TOKENS.find(t=>t.mint_authority_active===true&&t.alive_7d===true);
+  const picks=[[active,"Active CLMM"],[dead,"Dead Pumpswap"],[inst,"Active-Mint Asset"]].filter(([t])=>t);
+  $("quickExamples").innerHTML=`<span class="mut">Try real mints:</span>`+picks.map(([t,lbl])=>
+    `<button type="button" class="chip" data-mint="${esc(t.address)}">${esc(t.symbol)} (${esc(lbl)})</button>`
+  ).join("");
+  $("quickExamples").querySelectorAll("button[data-mint]").forEach(btn=>{
+    btn.onclick=()=>{$("calcMint").value=btn.dataset.mint;runCalc(true);};
+  });
+}
+
 async function init(){
+  const params=new URLSearchParams(location.search);
+  if(params.get("embed")==="1")document.body.classList.add("embed-mode");
+
   try{
     const r=await fetch("data/snapshot-live.json");
     if(!r.ok)throw new Error(r.status);
@@ -760,20 +1030,26 @@ async function init(){
   $("appMain").hidden=false;
   if(SNAP.meta.source==="sample")$("sampleBanner").style.display="block";
 
+  const s7=survival(TOKENS,7);
   $("heroCount").textContent=`${TOKENS.length.toLocaleString()} Solana tokens`;
-  $("snapDateBadge").textContent=`Snapshot: ${SNAP.meta.generated_at.slice(0,10)} UTC · n=${TOKENS.length.toLocaleString()}`;
+  $("heroLead").innerHTML=`Only <strong>${fmtPct(s7.rate)} (${s7.alive}/${s7.n})</strong> of Solana pools aged ≥7d remain active across <strong id="heroCount">${TOKENS.length.toLocaleString()} Solana tokens</strong> (5 CoinGecko megafilter strata): established CLMMs retain 38–61%, while bonding/meme DEXs fall below 5%.`;
+  renderFreshness();
   $("rpcBadge").textContent=`Solana RPC verified: ${TOKENS.filter(t=>t.mint_authority_active!==null).length}/${TOKENS.length}`;
   $("aliveDef").textContent="$"+SNAP.meta.alive_definition.min_reserve_usd.toLocaleString()+
     " and 24h volume ≥ $"+SNAP.meta.alive_definition.min_volume24h_usd;
   $("attribution").textContent=SNAP.meta.label+" · Generated "+SNAP.meta.generated_at+" · "+SNAP.meta.attribution+
     " Derived survival statistics and statistical caveats are this project's own methodology, not CoinGecko fields.";
   $("method").innerHTML=`
-    <p><strong>Sample frame.</strong> ${esc(SNAP.meta.cohort_window)}. n=${TOKENS.length} unique Solana tokens de-duplicated by mint address keeping the deepest pool across 5 CoinGecko <span class="mono">/onchain/pools/megafilter</span> strata.</p>
+    <p><strong>Sample frame &amp; provenance.</strong> ${esc(SNAP.meta.cohort_window)}. n=${TOKENS.length} unique Solana tokens de-duplicated by mint address keeping the deepest pool across 5 CoinGecko <span class="mono">/onchain/pools/megafilter?networks=solana</span> strata, enriched via <span class="mono">/onchain/networks/solana/tokens/{address}/info</span> and <span class="mono">/top_holders</span>, and verified onchain via Solana JSON-RPC (<span class="mono">getMultipleAccounts</span> / <span class="mono">getAccountInfo</span>).</p>
+    <p><strong>Freshness &amp; reproduction.</strong> Snapshot generated <span class="mono">${esc(SNAP.meta.generated_at)}</span>. Rules: ≤48h Fresh, &gt;48h–7d Aging, &gt;7d Stale. Reproduce locally with <span class="mono">python3 scripts/fetch_snapshot.py --out data/snapshot-live.json</span> and verify with <span class="mono">python3 scripts/verify_atlas.py</span>.</p>
     <p><strong>Active definition.</strong> Reserve ≥ $${SNAP.meta.alive_definition.min_reserve_usd.toLocaleString()} and 24h volume ≥ $${SNAP.meta.alive_definition.min_volume24h_usd.toLocaleString()} at observation (Strict: ≥$10,000 reserve and ≥$1,000 volume).</p>
     <p><strong>Denominators &amp; uncertainty.</strong> A token enters a horizon only if its pool age ≥ that horizon; younger tokens are null and excluded. All rates report 95% Wilson confidence intervals; small groups (n &lt; 20) are excluded from rankings and shrunk in the calculator.</p>
-    <p><strong>Limitations.</strong> (1) Stratified cross-section, not a random launch cohort; (2) Single snapshot misses fully deleted pools (survivorship bias); (3) Current reserve proxies initial liquidity until daily archives accumulate; (4) Mint/freeze authority correlates with asset class (institutional vs long-tail); (5) GT Score and top-10 holder enrichment in the 2026-12-08 snapshot clustered on the first 400 tokens (fixed in <span class="mono">fetch_snapshot.py</span> for future runs).</p>`;
+    <p><strong>Limitations.</strong> (1) Stratified cross-section, not a random launch cohort; (2) Single snapshot misses fully deleted pools (survivorship bias); (3) Current reserve proxies initial liquidity until daily archives accumulate via <span class="mono">scripts/archive_snapshot.py</span>; (4) Mint/freeze authority correlates with asset class (institutional vs long-tail); (5) GT Score and top-10 holder enrichment in the 2026-12-09 snapshot clustered on the first 400 tokens (fixed in <span class="mono">fetch_snapshot.py</span> for future runs).</p>`;
 
   renderKpis();
+  renderBrief();
+  renderWaffle(7);
+  renderLaunchpadBars();
   renderInsights();
   renderCurves();
   renderKm();
@@ -787,25 +1063,38 @@ async function init(){
   const sortedLps=Object.keys(g).sort((a,b)=>g[b].length-g[a].length);
   $("calcLp").innerHTML=sortedLps.map(n=>`<option value="${esc(n)}">${esc(n)} (n=${g[n].length})</option>`).join("");
   setupQuickExamples();
-  runCalc();
+
+  const mintParam=params.get("mint");
+  if(mintParam){
+    $("calcMint").value=mintParam.trim();
+    await runCalc(false);
+  }else{
+    await runCalc(false);
+  }
 
   $("cardGroup").innerHTML=`<option value="__all">All launchpads (n=${TOKENS.length})</option>`+
     sortedLps.map(n=>`<option value="${esc(n)}">${esc(n)} (n=${g[n].length})</option>`).join("");
   renderCard();
 
+  $("heroPasteCta").onclick=()=>{$("calcSection").scrollIntoView({behavior:"smooth",block:"start"});$("calcMint").focus();};
+  $("copyXBtn").onclick=()=>copyTextWithFallback(LATEST_X_TEXT,$("briefStatus"),`Copied for X (${LATEST_X_TEXT.length}/280 chars)`,"copyFallbackWrap","copyFallbackInput");
+  $("copyEmbedBtn").onclick=()=>copyTextWithFallback(EMBED_IFRAME_HTML,$("briefStatus"),"Copied <iframe> embed code","copyFallbackWrap","copyFallbackInput");
+  $("copyMintLinkBtn").onclick=()=>copyTextWithFallback(buildMintShareUrl(),$("mintLinkStatus"),"Copied mint link");
+  $("waffle7Btn").onclick=()=>renderWaffle(7);
+  $("waffle30Btn").onclick=()=>renderWaffle(30);
   $("curveMode").onchange=renderCurves;
   $("deathDef").onchange=renderKm;
   $("failureScope").onchange=renderFailureModes;
   $("groupBy").onchange=e=>groupTable(e.target.value);
   $("cardGroup").onchange=renderCard;
-  $("calcBtn").onclick=runCalc;
-  $("calcMint").onkeydown=e=>{if(e.key==="Enter")runCalc();};
+  $("calcBtn").onclick=()=>runCalc(true);
+  $("calcMint").onkeydown=e=>{if(e.key==="Enter")runCalc(true);};
   $("searchBtn").onclick=search;
   $("q").onkeydown=e=>{if(e.key==="Enter")search();};
   $("dlCsvTop").onclick=dlCsv; $("dlCsv").onclick=dlCsv;
   $("dlJsonTop").onclick=dlJson; $("dlPng").onclick=dlPng;
 
-  const qp=new URLSearchParams(location.search).get("q");
+  const qp=params.get("q");
   if(qp){$("q").value=qp;search();}
   if(TOKENS.length)$("q").placeholder=`Try: ${TOKENS[0].symbol} or paste a mint address…`;
 }
