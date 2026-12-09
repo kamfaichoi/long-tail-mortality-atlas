@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long-Tail Mortality Atlas — Solana launchpad cohort survival</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--mut:#6e6e73;--line:#e5e5ea;--acc:#0071e3;--red:#d70015;--grn:#248a3d;--amb:#b25000}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,"SF Pro Text",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:34px;letter-spacing:-.02em;margin:0 0 6px}h2{font-size:20px;margin:0 0 12px;letter-spacing:-.01em}
+.sub{color:var(--mut);max-width:760px;margin:0 0 18px}
+.banner{display:none;background:#fff4e5;border:1px solid #f0c36d;color:#7a4a00;border-radius:12px;padding:10px 14px;font-weight:600;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.kpi .v{font-size:32px;font-weight:700;letter-spacing:-.02em}.kpi .l{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.bad{background:#ffe5e5;color:var(--red)}.good{background:#e2f4e5;color:var(--grn)}.mid{background:#fff1de;color:var(--amb)}
+button,select,input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff}
+button{background:var(--acc);color:#fff;border-color:var(--acc);cursor:pointer;font-weight:600}
+button.ghost{background:#fff;color:var(--acc)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}
+.sw{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.mut{color:var(--mut);font-size:13px}.foot{color:var(--mut);font-size:13px;margin-top:24px}
+#detail{display:none}
+.calc{background:linear-gradient(180deg,#fff,#fbfbfd);border:2px solid var(--acc)}
+.calc input[type=text]{width:100%;font-size:16px;padding:12px}
+.chk{display:flex;gap:6px;align-items:center;font-size:14px}
+.bars{display:grid;gap:8px}.bar-row{display:grid;grid-template-columns:190px 1fr 70px;gap:10px;align-items:center;font-size:14px}
+.bar-track{background:#e5e5ea;border-radius:8px;height:20px}.bar-fill{height:20px;border-radius:8px}
+.hz td:first-child{font-weight:600}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;word-break:break-all}
+</style></head><body><div class="wrap">
+<h1>Long-Tail Mortality Atlas</h1>
+<p class="sub">Of every 100 tokens launched on Solana, how many are still alive a week later — and which launchpad, liquidity band and red flags predicted it? A cohort survival study built on CoinGecko onchain data, with mint/freeze authority verified directly on Solana.</p>
+<div class="banner" id="sampleBanner">SAMPLE DATA — synthetic placeholder with the production schema. Run <span class="mono">scripts/fetch_snapshot.py</span> with a CoinGecko API key to replace it with live data. Do not quote these numbers.</div>
+<div class="row" style="margin-bottom:14px"><button id="dlCsvTop">⬇ Download cohort CSV</button>
+<button class="ghost" id="dlJsonTop">⬇ Download cohort JSON</button>
+<span class="mut">Full token-level dataset — re-cut every chart yourself.</span></div>
+
+<div class="card calc"><h2>Paste-a-Mint Live Survival Calculator</h2>
+<p class="mut" style="margin-top:0">Paste any Solana mint. If it is in the cohort we use its real profile; otherwise pick its launchpad / liquidity / flags and we forecast from that cohort, adjusted by each flag's hazard multiplier. Mint/freeze authority is checked live on Solana RPC.</p>
+<div class="row"><input type="text" id="calcMint" placeholder="Paste mint address (44 chars)…" style="flex:1;min-width:280px">
+<button id="calcBtn">Forecast survival</button></div>
+<div class="row" style="margin-top:10px">
+<label class="mut">Launchpad <select id="calcLp"></select></label>
+<label class="mut">Liquidity <select id="calcBand"><option>&lt;$1k</option><option>$1k–10k</option><option>$10k–100k</option><option>&gt;$100k</option></select></label>
+<label class="chk"><input type="checkbox" id="calcMintAuth"> mint authority active</label>
+<label class="chk"><input type="checkbox" id="calcFreezeAuth"> freeze authority active</label>
+<label class="chk"><input type="checkbox" id="calcTop10"> top-10 &gt; 50%</label>
+<label class="chk"><input type="checkbox" id="calcSerial"> serial deployer</label>
+<label class="chk"><input type="checkbox" id="calcLpBurned"> LP burned</label></div>
+<div id="calcOut" style="margin-top:14px"></div></div>
+
+<div class="grid" id="kpis"></div>
+
+<div class="card"><h2>Cohort survival curves</h2>
+<div class="row"><label class="mut">Group by</label>
+<select id="groupBy"><option value="launchpad">Launchpad / DEX</option><option value="liquidity_band">Initial liquidity band</option></select>
+<span class="mut" id="curveNote"></span></div>
+<div id="curve"></div><div class="legend" id="legend"></div></div>
+
+<div class="card"><h2>Kaplan–Meier survival (continuous, by launchpad)</h2>
+<div class="row"><label class="mut">Death definition</label>
+<select id="deathDef"><option value="standard">Standard — reserve ≥ $1k &amp; vol ≥ $100</option>
+<option value="strict">Strict — reserve ≥ $10k &amp; vol ≥ $1k</option></select>
+<span class="mut" id="kmNote"></span></div>
+<div id="km"></div><div class="legend" id="kmLegend"></div>
+<p class="mut">Product-limit estimator over observed death days; tokens still alive are right-censored at their age. Needs death_day from daily snapshot archiving — a single live snapshot fills horizons only.</p></div>
+
+<div class="card"><h2>Cause of death (30-day window)</h2><div id="causeChart"></div>
+<p class="mut">Classification from authority status, LP burn, reserve/volume collapse at death. “Survived” = alive at day 30.</p></div>
+
+<div class="card"><h2>GT Score calibration — does the score predict survival?</h2><div id="gtChart"></div>
+<p class="mut">7-day and 30-day survival by CoinGecko GT Score band, with n per band. A well-calibrated score rises monotonically.</p></div>
+
+<div class="card"><h2>Survival by group (1 / 7 / 30 days)</h2><div id="groupTable"></div>
+<p class="mut">“Alive” = pool reserve ≥ <span id="aliveDef"></span> at the horizon. Tokens younger than a horizon are excluded from its denominator (n shown).</p></div>
+
+<div class="card"><h2>Red-flag covariates — 7-day survival</h2><div id="flagTable"></div>
+<p class="mut">Unadjusted comparisons; flags correlate with liquidity band, so read as risk markers, not causal effects. Mint/freeze authority verified via Solana RPC <span class="mono">getMultipleAccounts</span> on the mint account.</p></div>
+
+<div class="card"><h2>Token lookup</h2>
+<div class="row"><input id="q" size="42" placeholder="Search symbol or paste mint address…">
+<button id="searchBtn">Look up</button><span class="mut" id="searchHint"></span></div>
+<div id="detail"></div></div>
+
+<div class="card"><h2>Shareable cohort card</h2>
+<div class="row"><select id="cardGroup"></select>
+<button id="dlPng">Download PNG</button><button class="ghost" id="dlCsv">Download cohort CSV</button></div>
+<div id="cardPreview" style="margin-top:14px"></div></div>
+
+<div class="card"><h2>Methodology &amp; limitations</h2><div id="method" class="mut" style="font-size:14px;color:var(--ink)"></div></div>
+<p class="foot" id="attribution"></p>
+</div>
+<script>
+const COLORS=["#0071e3","#d70015","#248a3d","#b25000","#8944ab","#0a7ea4","#c93400","#5856d6"];
+let SNAP=null, TOKENS=[];
+const $=id=>document.getElementById(id);
+const pct=(a,b)=>b? (100*a/b):null;
+const fmtPct=v=>v==null?"—":v.toFixed(1)+"%";
+const fmtUsd=v=>v==null?"—":"$"+Number(v).toLocaleString(undefined,{maximumFractionDigits:v<10?2:0});
+function survival(list,h){const e=list.filter(t=>t["alive_"+h+"d"]!==null&&t["alive_"+h+"d"]!==undefined);
+  return {n:e.length,alive:e.filter(t=>t["alive_"+h+"d"]).length,rate:pct(e.filter(t=>t["alive_"+h+"d"]).length,e.length)};}
+function groups(key){const m={};TOKENS.forEach(t=>{(m[t[key]||"unknown"]=m[t[key]||"unknown"]||[]).push(t)});return m;}
+function medianDeath(list){const d=list.map(t=>t.death_day).filter(v=>v!=null).sort((a,b)=>a-b);
+  return d.length? d[Math.floor(d.length/2)] : null;}
+
+function renderKpis(){
+  const s7=survival(TOKENS,7),s30=survival(TOKENS,30),md=medianDeath(TOKENS);
+  const g=groups("launchpad");let best=null;
+  Object.entries(g).forEach(([k,v])=>{const r=survival(v,7);if(r.n>=30&&(!best||r.rate>best.rate))best={k,rate:r.rate};});
+  $("kpis").innerHTML=[
+    [TOKENS.length.toLocaleString(),"tokens in cohort"],
+    [fmtPct(s7.rate),"alive at day 7 (n="+s7.n.toLocaleString()+")"],
+    [fmtPct(s30.rate),"alive at day 30 (n="+s30.n.toLocaleString()+")"],
+    [md==null?"—":md.toFixed(1)+" d","median time to death*"],
+    [best?best.k:"—","best 7-day survival"+(best?" ("+fmtPct(best.rate)+")":"")],
+  ].map(([v,l])=>`<div class="card kpi" style="margin:0"><div class="v">${v}</div><div class="l">${l}</div></div>`).join("");
+}
+function curveSvg(key){
+  const g=groups(key),W=980,H=340,P={l:52,r:30,t:14,b:38};
+  const x=d=>P.l+(W-P.l-P.r)*d/30, y=v=>P.t+(H-P.t-P.b)*(1-v/100);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="survival curves">`;
+  [0,25,50,75,100].forEach(v=>{s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e5e5ea"/><text x="${P.l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#6e6e73">${v}%</text>`;});
+  [0,1,7,14,21,30].forEach(d=>{s+=`<text x="${x(d)}" y="${H-12}" text-anchor="middle" font-size="12" fill="#6e6e73">day ${d}</text>`;});
+  const names=Object.keys(g).sort((a,b)=>g[b].length-g[a].length);
+  names.forEach((name,i)=>{
+    const list=g[name],pts=[[0,100]];
+    [1,7,30].forEach(h=>{const r=survival(list,h);if(r.rate!=null)pts.push([h,r.rate]);});
+    // step curve through measured horizons only — no invented daily points
+    let d=`M${x(0)},${y(100)}`;
+    for(let j=1;j<pts.length;j++){d+=` L${x(pts[j][0])},${y(pts[j-1][1])} L${x(pts[j][0])},${y(pts[j][1])}`;}
+    d+=` L${x(30)},${y(pts[pts.length-1][1])}`;
+    s+=`<path d="${d}" fill="none" stroke="${COLORS[i%8]}" stroke-width="2.5"/>`;
+    pts.slice(1).forEach(p=>{s+=`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="3.5" fill="${COLORS[i%8]}"/>`;});
+  });
+  s+="</svg>";
+  $("curve").innerHTML=s;
+  $("legend").innerHTML=names.map((n,i)=>`<span><span class="sw" style="background:${COLORS[i%8]}"></span>${n} (n=${g[n].length})</span>`).join("");
+  $("curveNote").textContent="Step curve through measured horizons (day 1/7/30) only.";
+}
+function groupTable(key){
+  const g=groups(key);
+  const rows=Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([name,list])=>{
+    const cells=[1,7,30].map(h=>{const r=survival(list,h);return `<td>${fmtPct(r.rate)} <span class="mut">(${r.alive}/${r.n})</span></td>`;}).join("");
+    const md=medianDeath(list);
+    return `<tr><td>${name}</td><td>${list.length}</td>${cells}<td>${md==null?"—":md.toFixed(1)+" d"}</td></tr>`;}).join("");
+  $("groupTable").innerHTML=`<table><tr><th>Group</th><th>n</th><th>Alive 1d</th><th>Alive 7d</th><th>Alive 30d</th><th>Median death*</th></tr>${rows}</table>`;
+}
+function flagTable(){
+  const defs=[
+    ["Mint authority still active",t=>t.mint_authority_active===true,t=>t.mint_authority_active===false],
+    ["Freeze authority still active",t=>t.freeze_authority_active===true,t=>t.freeze_authority_active===false],
+    ["Top-10 holders > 50%",t=>t.top10_holder_share>0.5,t=>t.top10_holder_share!=null&&t.top10_holder_share<=0.5],
+    ["Initial liquidity < $1k",t=>(t.initial_liquidity_usd??1e9)<1000,t=>(t.initial_liquidity_usd??0)>=1000],
+    ["GT Score < 40",t=>t.gt_score!=null&&t.gt_score<40,t=>t.gt_score!=null&&t.gt_score>=40],
+    ["Serial deployer (≥5 prior launches)",t=>t.serial_deployer===true,t=>t.serial_deployer===false],
+    ["LP not burned",t=>t.lp_burned===false,t=>t.lp_burned===true],
+    ["Liquidity / reserve now < $1k",t=>(t.reserve_usd_now??1e9)<1000,t=>(t.reserve_usd_now??0)>=1000],
+  ];
+  const rows=defs.map(([label,has,hasNot])=>{
+    const a=survival(TOKENS.filter(has),7),b=survival(TOKENS.filter(hasNot),7);
+    const lift=(a.rate!=null&&b.rate)?(a.rate/b.rate):null;
+    const pill=lift==null?"":lift<0.7?`<span class="pill bad">${lift.toFixed(2)}× survival</span>`:
+      lift<0.95?`<span class="pill mid">${lift.toFixed(2)}×</span>`:`<span class="pill good">${lift.toFixed(2)}×</span>`;
+    return `<tr><td>${label}</td><td>${fmtPct(a.rate)} <span class="mut">(${a.alive}/${a.n})</span></td><td>${fmtPct(b.rate)} <span class="mut">(${b.alive}/${b.n})</span></td><td>${pill}</td></tr>`;
+  }).join("");
+  $("flagTable").innerHTML=`<table><tr><th>Red flag</th><th>7d survival with flag</th><th>Without</th><th>Relative</th></tr>${rows}</table>`;
+}
+function tokenDetail(t){
+  const flag=(v,label)=>v===null||v===undefined?`<span class="pill mid">${label}: unknown</span>`:
+    v?`<span class="pill bad">${label}: ACTIVE</span>`:`<span class="pill good">${label}: revoked</span>`;
+  const alive=h=>t["alive_"+h+"d"]==null?"not yet observable":t["alive_"+h+"d"]?"alive":"dead";
+  $("detail").style.display="block";
+  $("detail").innerHTML=`<h3 style="margin:16px 0 4px">${t.symbol} <span class="mut">${t.name||""}</span></h3>
+  <div class="mono">${t.address}</div>
+  <p>${flag(t.mint_authority_active,"Mint authority")} ${flag(t.freeze_authority_active,"Freeze authority")}
+  <span class="pill ${t.top10_holder_share>0.5?"bad":"good"}">Top-10 holders: ${t.top10_holder_share==null?"—":(100*t.top10_holder_share).toFixed(1)+"%"}</span>
+  <span class="pill mid">GT Score: ${t.gt_score??"—"}</span></p>
+  <table><tr><th>Launchpad</th><th>Created</th><th>Initial liquidity</th><th>Reserve now</th><th>Volume 24h</th><th>Day 1</th><th>Day 7</th><th>Day 30</th></tr>
+  <tr><td>${t.launchpad}</td><td>${(t.created_at||"").slice(0,10)}</td><td>${fmtUsd(t.initial_liquidity_usd)}</td>
+  <td>${fmtUsd(t.reserve_usd_now)}</td><td>${fmtUsd(t.volume24h_usd_now)}</td><td>${alive(1)}</td><td>${alive(7)}</td><td>${alive(30)}</td></tr></table>`;
+}
+function search(){
+  const q=$("q").value.trim().toLowerCase();if(!q)return;
+  const hits=TOKENS.filter(t=>t.address.toLowerCase()===q||t.symbol.toLowerCase()===q||
+    t.symbol.toLowerCase().includes(q)||(t.name||"").toLowerCase().includes(q));
+  if(!hits.length){$("searchHint").textContent="No match in this snapshot cohort.";$("detail").style.display="none";return;}
+  $("searchHint").textContent=hits.length>1?hits.length+" matches — showing first; paste a full mint address to disambiguate.":"";
+  tokenDetail(hits[0]);
+}
+
+function cardSvg(name,list){
+  const s1=survival(list,1),s7=survival(list,7),s30=survival(list,30),md=medianDeath(list);
+  const sample=SNAP.meta.source==="sample";
+  const bar=(y,label,r,color)=>`<text x="48" y="${y}" font-size="19" fill="#6e6e73">${label}</text>
+    <rect x="48" y="${y+10}" width="704" height="26" rx="8" fill="#e5e5ea"/>
+    <rect x="48" y="${y+10}" width="${704*(r.rate||0)/100}" height="26" rx="8" fill="${color}"/>
+    <text x="752" y="${y}" text-anchor="end" font-size="22" font-weight="700" fill="#1d1d1f">${fmtPct(r.rate)}</text>`;
+  return `<svg id="shareCard" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" style="max-width:800px;border:1px solid #e5e5ea;border-radius:16px">
+  <rect width="800" height="450" fill="#ffffff"/>
+  <text x="48" y="58" font-size="30" font-weight="700" fill="#1d1d1f">Long-Tail Mortality Atlas</text>
+  <text x="48" y="92" font-size="20" fill="#6e6e73">${name} cohort · n=${list.length} tokens${sample?" · SAMPLE DATA":""}</text>
+  ${bar(140,"Alive after 1 day",s1,"#248a3d")}${bar(215,"Alive after 7 days",s7,"#b25000")}${bar(290,"Alive after 30 days",s30,"#d70015")}
+  <text x="48" y="392" font-size="18" fill="#1d1d1f">Median time to death: ${md==null?"—":md.toFixed(1)+" days"}</text>
+  <text x="48" y="422" font-size="14" fill="#6e6e73">Alive = reserve ≥ $${SNAP.meta.alive_definition.min_reserve_usd} &amp; 24h volume ≥ $${SNAP.meta.alive_definition.min_volume24h_usd} · Data: CoinGecko API · Authority checks: Solana RPC</text></svg>`;
+}
+function renderCard(){
+  const name=$("cardGroup").value;
+  const list=name==="__all"?TOKENS:TOKENS.filter(t=>t.launchpad===name);
+  $("cardPreview").innerHTML=cardSvg(name==="__all"?"All launchpads":name,list);
+}
+function download(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function dlPng(){
+  const svg=$("shareCard"),xml=new XMLSerializer().serializeToString(svg);
+  const img=new Image();
+  img.onload=()=>{const c=document.createElement("canvas");c.width=1600;c.height=900;
+    c.getContext("2d").drawImage(img,0,0,1600,900);
+    c.toBlob(b=>download("mortality-atlas-card.png",b),"image/png");};
+  img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(xml);
+}
+function dlCsv(){
+  const cols=["address","symbol","launchpad","created_at","initial_liquidity_usd","liquidity_band",
+    "mint_authority_active","freeze_authority_active","top10_holder_share","gt_score",
+    "alive_1d","alive_7d","alive_30d","alive_strict_7d","death_day","death_day_strict",
+    "cause_of_death","deployer_prior_launches","serial_deployer","lp_burned",
+    "reserve_usd_now","volume24h_usd_now"];
+  const csv=[cols.join(",")].concat(TOKENS.map(t=>cols.map(c=>JSON.stringify(t[c]??"")).join(","))).join("\n");
+  download("mortality-atlas-cohort.csv",new Blob([csv],{type:"text/csv"}));
+}
+
+function kmCurve(list,strict){
+  // Kaplan-Meier: events at death_day(_strict); censored at min(age,30) if no death
+  const gen=new Date(SNAP.meta.generated_at).getTime();
+  const obs=list.map(t=>{const age=(gen-new Date(t.created_at).getTime())/864e5;
+    const d=strict?t.death_day_strict:t.death_day;
+    return d!=null&&d<=30?{t:d,event:1}:{t:Math.min(age,30),event:0};}).filter(o=>o.t>0);
+  const times=[...new Set(obs.filter(o=>o.event).map(o=>o.t))].sort((a,b)=>a-b);
+  let S=1;const pts=[[0,100]];
+  times.forEach(tt=>{const atRisk=obs.filter(o=>o.t>=tt).length;
+    const deaths=obs.filter(o=>o.event&&o.t===tt).length;
+    if(atRisk>0)S*=1-deaths/atRisk;pts.push([tt,100*S]);});
+  return pts;
+}
+function renderKm(){
+  const strict=$("deathDef").value==="strict";
+  const g=groups("launchpad"),W=980,H=320,P={l:52,r:30,t:14,b:38};
+  const x=d=>P.l+(W-P.l-P.r)*d/30,y=v=>P.t+(H-P.t-P.b)*(1-v/100);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Kaplan-Meier curves">`;
+  [0,25,50,75,100].forEach(v=>{s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e5e5ea"/><text x="${P.l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#6e6e73">${v}%</text>`;});
+  [0,7,14,21,30].forEach(d=>{s+=`<text x="${x(d)}" y="${H-12}" text-anchor="middle" font-size="12" fill="#6e6e73">day ${d}</text>`;});
+  const names=Object.keys(g).sort((a,b)=>g[b].length-g[a].length);
+  names.forEach((name,i)=>{const pts=kmCurve(g[name],strict);
+    let d=`M${x(0)},${y(100)}`;
+    for(let j=1;j<pts.length;j++){d+=` L${x(pts[j][0])},${y(pts[j-1][1])} L${x(pts[j][0])},${y(pts[j][1])}`;}
+    d+=` L${x(30)},${y(pts[pts.length-1][1])}`;
+    s+=`<path d="${d}" fill="none" stroke="${COLORS[i%8]}" stroke-width="2.5"/>`;});
+  $("km").innerHTML=s+"</svg>";
+  $("kmLegend").innerHTML=names.map((n,i)=>`<span><span class="sw" style="background:${COLORS[i%8]}"></span>${n} (n=${g[n].length})</span>`).join("");
+  const all=kmCurve(TOKENS,strict),at=d=>{let v=100;all.forEach(p=>{if(p[0]<=d)v=p[1];});return v;};
+  $("kmNote").textContent=`All-cohort KM survival: day 7 ${at(7).toFixed(1)}% · day 30 ${at(30).toFixed(1)}% (${strict?"strict":"standard"} definition).`;
+}
+function renderCause(){
+  const labels={liquidity_pulled:"Liquidity pulled (LP not burned)",authority_abuse:"Authority abuse (mint/freeze)",
+    volume_death:"Volume death",abandonment:"Abandonment",survived:"Survived 30d"};
+  const colors={liquidity_pulled:"#d70015",authority_abuse:"#8944ab",volume_death:"#b25000",abandonment:"#6e6e73",survived:"#248a3d"};
+  const c={};TOKENS.forEach(t=>{if(t.cause_of_death)c[t.cause_of_death]=(c[t.cause_of_death]||0)+1;});
+  const total=Object.values(c).reduce((a,b)=>a+b,0);
+  if(!total){$("causeChart").innerHTML='<p class="mut">Cause classification needs daily snapshots; not in this snapshot yet.</p>';return;}
+  $("causeChart").innerHTML='<div class="bars">'+Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>
+    `<div class="bar-row"><span>${labels[k]||k}</span><div class="bar-track"><div class="bar-fill" style="width:${100*v/total}%;background:${colors[k]||"#0071e3"}"></div></div><span>${(100*v/total).toFixed(1)}% <span class="mut">(${v})</span></span></div>`).join("")+"</div>";
+}
+function renderGt(){
+  const bands=[[0,20],[20,40],[40,60],[60,80],[80,101]];
+  const rows=bands.map(([lo,hi])=>{const list=TOKENS.filter(t=>t.gt_score!=null&&t.gt_score>=lo&&t.gt_score<hi);
+    const s7=survival(list,7),s30=survival(list,30);
+    return `<tr><td>GT ${lo}–${hi-1}</td><td>${list.length}</td><td>${fmtPct(s7.rate)}</td><td>${fmtPct(s30.rate)}</td></tr>`;}).join("");
+  $("gtChart").innerHTML=`<table><tr><th>GT Score band</th><th>n</th><th>Alive 7d</th><th>Alive 30d</th></tr>${rows}</table>`;
+}
+function hazardRatio(has,hasNot){
+  // crude HR from 7d survival: HR = ln(S_flag)/ln(S_noflag)
+  const a=survival(TOKENS.filter(has),7),b=survival(TOKENS.filter(hasNot),7);
+  if(!a.rate||!b.rate||a.rate>=100||b.rate>=100)return null;
+  return Math.log(a.rate/100)/Math.log(b.rate/100);
+}
+const CALC_FLAGS=[
+  ["calcMintAuth","Mint authority active",t=>t.mint_authority_active===true,t=>t.mint_authority_active===false],
+  ["calcFreezeAuth","Freeze authority active",t=>t.freeze_authority_active===true,t=>t.freeze_authority_active===false],
+  ["calcTop10","Top-10 holders > 50%",t=>t.top10_holder_share>0.5,t=>t.top10_holder_share!=null&&t.top10_holder_share<=0.5],
+  ["calcSerial","Serial deployer",t=>t.serial_deployer===true,t=>t.serial_deployer===false],
+  ["calcLpBurned","LP burned",t=>t.lp_burned===true,t=>t.lp_burned===false],
+];
+async function rpcAuthority(mint){
+  const r=await fetch("https://api.mainnet-beta.solana.com",{method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({jsonrpc:"2.0",id:1,method:"getAccountInfo",
+      params:[mint,{encoding:"base64"}]})});
+  const j=await r.json(),acc=j.result&&j.result.value;
+  if(!acc)throw new Error("mint account not found on Solana mainnet");
+  const raw=Uint8Array.from(atob(acc.data[0]),c=>c.charCodeAt(0));
+  if(raw.length<82)throw new Error("account too small to be a mint");
+  const tag=o=>raw[o]|(raw[o+1]<<8)|(raw[o+2]<<16)|(raw[o+3]<<24);
+  return {mint:tag(0)===1,freeze:tag(46)===1};
+}
+let calcCardSvg="";
+async function runCalc(){
+  const mint=$("calcMint").value.trim();
+  const found=mint?TOKENS.find(t=>t.address===mint):null;
+  let rpcNote="";
+  if(mint&&!found){
+    try{const a=await rpcAuthority(mint);
+      $("calcMintAuth").checked=a.mint;$("calcFreezeAuth").checked=a.freeze;
+      rpcNote=`Live Solana RPC: mint authority ${a.mint?"ACTIVE":"revoked"}, freeze authority ${a.freeze?"ACTIVE":"revoked"}.`;
+    }catch(e){rpcNote="Live RPC check unavailable ("+e.message+") — using the flags you selected.";}
+  }
+  const lp=found?found.launchpad:$("calcLp").value;
+  const band=found?found.liquidity_band:$("calcBand").value;
+  const cohort=TOKENS.filter(t=>t.launchpad===lp&&t.liquidity_band===band);
+  const base=cohort.length>=20?cohort:TOKENS.filter(t=>t.launchpad===lp);
+  const baseLabel=cohort.length>=20?`${lp} · ${band}`:lp;
+  const flags=found?{calcMintAuth:found.mint_authority_active,calcFreezeAuth:found.freeze_authority_active,
+    calcTop10:found.top10_holder_share>0.5,calcSerial:found.serial_deployer,calcLpBurned:found.lp_burned}
+    :Object.fromEntries(CALC_FLAGS.map(([id])=>[id,$(id).checked]));
+  let hr=1;const hzRows=[];
+  CALC_FLAGS.forEach(([id,label,has,hasNot])=>{
+    const r=hazardRatio(has,hasNot);if(r==null)return;
+    const on=flags[id]===true;
+    // LP burned is protective: its HR<1 applies when checked; risk flags HR>1 when checked
+    if(on)hr*=r;
+    hzRows.push(`<tr><td>${label}</td><td>${on?"yes":"no"}</td><td>${r.toFixed(2)}×</td></tr>`);
+  });
+  const adj=h=>{const s=survival(base,h);return s.rate==null?null:100*Math.pow(s.rate/100,hr);};
+  const s1=adj(1),s7=adj(7),s30=adj(30);
+  const sample=SNAP.meta.source==="sample";
+  const title=found?`${found.symbol} (${lp})`:(mint?mint.slice(0,8)+"…":"Hypothetical token");
+  calcCardSvg=`<svg id="calcCard" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="100%" style="max-width:800px;border:1px solid #e5e5ea;border-radius:16px">
+  <rect width="800" height="450" fill="#fff"/>
+  <text x="48" y="58" font-size="30" font-weight="700" fill="#1d1d1f">Survival forecast — ${title}</text>
+  <text x="48" y="92" font-size="20" fill="#6e6e73">Cohort ${baseLabel} · n=${base.length} · hazard ×${hr.toFixed(2)}${sample?" · SAMPLE DATA":""}</text>
+  ${[[140,"Alive after 1 day",s1,"#248a3d"],[215,"Alive after 7 days",s7,"#b25000"],[290,"Alive after 30 days",s30,"#d70015"]]
+    .map(([y,l,v,c])=>`<text x="48" y="${y}" font-size="19" fill="#6e6e73">${l}</text><rect x="48" y="${y+10}" width="704" height="26" rx="8" fill="#e5e5ea"/><rect x="48" y="${y+10}" width="${704*(v||0)/100}" height="26" rx="8" fill="${c}"/><text x="752" y="${y}" text-anchor="end" font-size="22" font-weight="700" fill="#1d1d1f">${fmtPct(v)}</text>`).join("")}
+  <text x="48" y="422" font-size="14" fill="#6e6e73">Long-Tail Mortality Atlas · cohort base rates × flag hazard multipliers · Data: CoinGecko API + Solana RPC</text></svg>`;
+  $("calcOut").innerHTML=`
+  <p>${found?`<b>Found in cohort:</b> ${found.symbol} — ${found.name||""} · ${lp} · ${band} · created ${(found.created_at||"").slice(0,10)}`
+    :`<b>Not in cohort</b> — forecast from ${baseLabel} base rates (n=${base.length}) with your flags.`}
+  ${rpcNote?`<br><span class="mut">${rpcNote}</span>`:""}</p>
+  <div class="grid">
+    ${[[s1,"forecast alive day 1"],[s7,"forecast alive day 7"],[s30,"forecast alive day 30"]]
+      .map(([v,l])=>`<div class="card kpi" style="margin:0"><div class="v">${fmtPct(v)}</div><div class="l">${l}</div></div>`).join("")}
+    <div class="card kpi" style="margin:0"><div class="v">${hr.toFixed(2)}×</div><div class="l">combined hazard vs cohort</div></div>
+  </div>
+  <table class="hz"><tr><th>Flag</th><th>This token</th><th>Hazard multiplier (cohort-estimated)</th></tr>${hzRows.join("")}</table>
+  <p class="mut">Forecast = cohort survival raised to the combined hazard ratio (proportional-hazards approximation; multipliers estimated unadjusted from this cohort, so correlated flags double-count somewhat).</p>
+  <div class="row"><button id="dlCalcPng">Download token card PNG</button></div>
+  <div style="margin-top:12px">${calcCardSvg}</div>`;
+  $("dlCalcPng").onclick=()=>{
+    const xml=new XMLSerializer().serializeToString($("calcCard"));
+    const img=new Image();
+    img.onload=()=>{const c=document.createElement("canvas");c.width=1600;c.height=900;
+      c.getContext("2d").drawImage(img,0,0,1600,900);
+      c.toBlob(b=>download("survival-forecast-card.png",b),"image/png");};
+    img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(xml);
+  };
+}
+function dlJson(){download("mortality-atlas-cohort.json",
+  new Blob([JSON.stringify(SNAP,null,1)],{type:"application/json"}));}
+async function init(){
+  // Prefer the live CoinGecko snapshot; fall back to the synthetic sample
+  // (which keeps its SAMPLE banner) only when no live file exists.
+  try{
+    const r=await fetch("data/snapshot-live.json");
+    if(!r.ok)throw new Error(r.status);
+    SNAP=await r.json();
+  }catch(e){
+    SNAP=await (await fetch("data/snapshot.json")).json();
+  }
+  TOKENS=SNAP.tokens;
+  if(SNAP.meta.source==="sample")$("sampleBanner").style.display="block";
+  $("aliveDef").textContent="$"+SNAP.meta.alive_definition.min_reserve_usd.toLocaleString()+
+    " / 24h volume ≥ $"+SNAP.meta.alive_definition.min_volume24h_usd;
+  $("attribution").textContent=SNAP.meta.label+" · Generated "+SNAP.meta.generated_at+" · "+SNAP.meta.attribution+
+    " Computed survival statistics are this project's own methodology, not CoinGecko fields.";
+  $("method").innerHTML=`<p><b>Cohort.</b> ${SNAP.meta.cohort_window}. n=${TOKENS.length} tokens with a Solana pool observed via CoinGecko onchain endpoints (megafilter on Analyst plans, new_pools otherwise), de-duplicated by mint address keeping the deepest pool.</p>
+  <p><b>Alive definition.</b> Reserve ≥ $${SNAP.meta.alive_definition.min_reserve_usd} and 24h volume ≥ $${SNAP.meta.alive_definition.min_volume24h_usd} at the horizon. Thresholds are stated so anyone can re-cut the CSV at a different bar.</p>
+  <p><b>Denominators.</b> A token only enters a horizon it is old enough to have reached; younger tokens are null, never counted as dead. *Median time to death needs daily snapshots to observe the death day; with a single snapshot it is reported only where death_day is known.</p>
+  <p><b>Red flags.</b> Mint/freeze authority read from the mint account itself via Solana RPC; holder concentration from CoinGecko top_holders (Analyst); GT Score from token info. Comparisons are unadjusted — flags correlate with launch liquidity.</p>
+  <p><b>Limitations.</b> One snapshot sees pools that still exist (survivorship bias against fully-removed pools); initial liquidity is proxied by observed reserve until daily archiving accumulates true launch values; launchpad attribution follows the DEX of the deepest pool. Daily runs of fetch_snapshot.py, archived, remove the first two limits over time.</p>`;
+  renderKpis();curveSvg("launchpad");groupTable("launchpad");flagTable();
+  renderKm();renderCause();renderGt();
+  $("deathDef").onchange=renderKm;
+  $("calcLp").innerHTML=Object.keys(groups("launchpad")).sort().map(n=>`<option>${n}</option>`).join("");
+  $("calcBtn").onclick=runCalc;
+  $("calcMint").onkeydown=e=>{if(e.key==="Enter")runCalc();};
+  $("dlCsvTop").onclick=dlCsv;$("dlJsonTop").onclick=dlJson;
+  runCalc();
+  const names=Object.keys(groups("launchpad")).sort();
+  $("cardGroup").innerHTML=`<option value="__all">All launchpads</option>`+names.map(n=>`<option>${n}</option>`).join("");
+  renderCard();
+  $("groupBy").onchange=e=>{curveSvg(e.target.value);groupTable(e.target.value);};
+  $("cardGroup").onchange=renderCard;
+  $("searchBtn").onclick=search;
+  $("q").onkeydown=e=>{if(e.key==="Enter")search();};
+  $("dlPng").onclick=dlPng;$("dlCsv").onclick=dlCsv;
+  const qp=new URLSearchParams(location.search).get("q");if(qp){$("q").value=qp;search();}
+  if(TOKENS.length)$("q").placeholder="Try: "+TOKENS[0].symbol+"  or paste a mint address…";
+}
+init().catch(e=>{document.body.insertAdjacentHTML("beforeend",
+  `<p style="color:#d70015;padding:20px">Failed to load data/snapshot.json (${e}). Serve over HTTP: python3 -m http.server</p>`);});
+</script></body></html>
