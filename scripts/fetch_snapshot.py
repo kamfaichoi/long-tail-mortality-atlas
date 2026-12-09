@@ -131,11 +131,28 @@ def fetch_pools(cg, page_scale=1.0):
             best[t["address"]] = t
     return list(best.values())
 
+def stratified_sample(tokens, limit):
+    """Select up to `limit` tokens evenly across sample_stratum so enrichment
+    never clusters on the first stratum alone."""
+    if limit >= len(tokens):
+        return list(tokens)
+    buckets = {}
+    for t in tokens:
+        buckets.setdefault(t.get("sample_stratum") or "unknown", []).append(t)
+    out, keys = [], list(buckets.keys())
+    idx = 0
+    while len(out) < limit and any(buckets.values()):
+        k = keys[idx % len(keys)]
+        if buckets[k]:
+            out.append(buckets[k].pop(0))
+        idx += 1
+    return out
+
 def enrich(cg, tokens, limit, kind):
     """Concurrent token-info / top-holders enrichment, skip-on-fail."""
     if kind == "holders" and cg.plan == "demo":
         return 0
-    todo = tokens[:limit]
+    todo = stratified_sample(tokens, limit)
     if time.time() - START > DEADLINE:
         log(f"{kind}: skipped (deadline)"); return 0
     def one(t):
