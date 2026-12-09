@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Long-Tail Mortality Atlas — Solana Token Survival &amp; Risk Analytics</title>
-<meta name="description" content="Cohort activity, launchpad divergence, onchain authority verification, and statistical caveats across 1,243 Solana tokens using CoinGecko onchain data and Solana RPC.">
+<meta name="description" content="Cohort activity, launchpad divergence, onchain authority verification, and statistical caveats across 1,247 Solana tokens using CoinGecko onchain data and Solana RPC.">
 <style>
 :root{
   --bg:#f4f5f7;--card:#ffffff;--ink:#16181d;--mut:#5c6270;--line:#e2e5eb;
@@ -134,7 +134,7 @@ button.chip:hover{background:#e6eaf0}
       <div class="row">
         <label class="mut" for="curveMode">View</label>
         <select id="curveMode">
-          <option value="ladder">Fixed 30d+ cohort threshold ladder (n=541, strictly monotonic)</option>
+          <option value="ladder">Fixed 30d+ cohort threshold ladder (n=548, strictly monotonic)</option>
           <option value="age">Cumulative minimum-age decay (≥1d / ≥7d / ≥30d / ≥90d / ≥365d)</option>
           <option value="launchpad">By launchpad / DEX (n ≥ 20 at 7d, horizon-eligible)</option>
           <option value="liquidity_band">By current reserve band (proxy)</option>
@@ -348,7 +348,7 @@ function renderCurves(){
     }).join("")}</div>`;
     note.textContent=`Same fixed denominator (n=${c30.length} tokens aged ≥30d) — guaranteed monotonic.`;
     leg.innerHTML=steps.map(([lbl,cnt])=>`<span>${esc(lbl)}: <strong>${(100*cnt/n).toFixed(1)}%</strong> ${fmtCI(cnt,n)}</span>`).join("");
-    call.textContent="Why this matters: On a single snapshot, comparing 1d (n=711), 7d (n=574), and 30d (n=541) mixes different denominators. Fixing the cohort to tokens aged ≥30d (n=541) yields a strictly monotonic threshold ladder.";
+    call.textContent="Why this matters: On a single snapshot, comparing 1d (n=718), 7d (n=587), and 30d (n=548) mixes different denominators. Fixing the cohort to tokens aged ≥30d (n=548) yields a strictly monotonic threshold ladder.";
     return;
   }
 
