@@ -8,9 +8,9 @@ hackathon (Analytics, Data & Media track), built 1–15 Dec 2026.
 Static-first: a scheduled Python fetch writes a cached snapshot JSON; the
 dashboard is one HTML file with no build step and no client-side API key.
 
-<!-- TODO before submission: live demo URL -->
-**Live demo:** _TODO — add deployed URL_
-**Demo video (≤3 min):** _TODO — add YouTube/Loom link_
+**Live demo:** https://kamfaichoi.github.io/long-tail-mortality-atlas/
+**Demo video (2:32):** https://youtu.be/gdYvFwelWAE
+**Repository:** https://github.com/kamfaichoi/long-tail-mortality-atlas
 
 ## Headline findings (live snapshot, 2026-12-08)
 
