@@ -22,7 +22,9 @@ A cohort survival and market-structure study for the CoinGecko Long Tail hackath
 
 From `data/snapshot-live.json` (`2026-12-12`): **1,235 unique Solana tokens** across 5 CoinGecko `/onchain/pools/megafilter` strata (newest / quietest / most-active; not a random launch cohort).
 
-> **Read this first:** birth-cohort studies report day-7 survival ~0.4–2.3%. Our 27.7% is an indexed-sample rate, not launch survival, and does not contradict them. Longitudinal same-mint follow-up (8–12 Dec, 3,897 unique mints): alive pools persisted **91.5% (151/165, 95% CI 86–95%) over 4 days**; daily persistence 88–93%. Mortality is front-loaded. Absence ≠ death (newest stratum re-observed 0/194; large-reserve 343/388), so persistence is conditional on re-observation. Reproduce: `python3 scripts/longitudinal.py`.
+> **Read this first — units and denominators:** **1,235** = unique mint addresses (tokens) in the 2026-12-12 snapshot, de-duplicated by mint keeping only each mint's deepest pool (other pools ignored; reserve/volume may understate total mint liquidity). **592** = subset of those 1,235 whose deepest pool was aged ≥7d (164/592 = 27.7%). **3,897** = union of unique mints across five daily archives 8–12 Dec (daily n ≈ 1,233–1,248), not a single-day denominator. Birth-cohort studies report day-7 survival ~0.4–2.3%; our 27.7% is an indexed-sample rate, not launch survival.
+>
+> **91.5%, same screen:** **151/165 = 91.5%** (95% CI 86–95%) of baseline-alive mints that were re-observed stayed alive over 4 days; only **165/362 (45.6%)** of baseline-alive mints were re-observed. Stratum IPW = **89.7%**. Assumption-free Manski bounds = **[41.7%, 96.1%]** — worst-case bounds if every unobserved mint died or survived, **not** a confidence interval. Do not quote 91.5% as survival of all 362. Daily persistence 88–93%; absence ≠ death. Reproduce: `python3 scripts/longitudinal.py`.
 
 | Metric / Horizon | Active | Denominator | Rate | 95% Wilson CI |
 |---|---|---|---|---|
@@ -52,7 +54,18 @@ On the identical age-≥7d denominator (n=592, 2026-12-12), “alive” ranges f
 
 ## Paste-a-Mint Risk Score (0–100)
 
-Every mint gets a transparent score (higher = riskier): forecast mortality ≤55 + mint/freeze authority ≤24 (live Solana RPC when not in cohort) + reserve band ≤12 + current activity ≤9. Components are displayed with the score. Identical formula for all mints; not financial advice.
+Outputs are labelled by kind: **Observed profile** = measured snapshot facts (mint found in cohort); **Cohort-based estimate** = forecast from similar launchpad/reserve-band mints, **not** an individual prediction for that mint. Every mint gets a transparent score (higher = riskier): forecast mortality ≤55 + mint/freeze authority ≤24 (live Solana RPC when not in cohort) + reserve band ≤12 + current activity ≤9. Components are displayed with the score. Identical formula for all mints; not financial advice.
+
+Boundary behaviour (all covered in `index.html` `runCalc`):
+
+| Input | Behaviour |
+|---|---|
+| Malformed address (not 32–44 base58) | Inline format error, no forecast |
+| Well-formed but non-existent mint | RPC returns no account → error shown, no forecast |
+| Existing account that is not an SPL/Token-2022 mint | Error shown, no forecast |
+| Mint not in snapshot | Cohort-based estimate + live RPC authority check |
+| Small cohort (7d n < 30) | "Low n" badge; Empirical Bayes shrinkage k=10 toward overall prior |
+| RPC timeout / HTTP error / rate limit | Authority shown as **UNKNOWN — not verified safe**; score marked provisional on selected flags, never shown as revoked/safe |
 
 ## One-chart insight cards
 
@@ -60,11 +73,24 @@ The insight-card generator exports 1600×900 PNGs (front-loaded mortality 91.5%,
 
 ## Reproducibility checklist
 
-1. Exact inputs: `data/snapshot-live.json`, `data/longitudinal.json`.
-2. Regenerate/verify: `scripts/fetch_snapshot.py`, `scripts/longitudinal.py`, `scripts/verify_atlas.py`.
+**Judge path, no API key, ~5 minutes** (uses the committed snapshot; numbers must match the live site):
+
+```bash
+git clone https://github.com/kamfaichoi/long-tail-mortality-atlas.git
+cd long-tail-mortality-atlas
+python3 -m http.server 8000        # open http://localhost:8000 — expect 27.7% (164/592), n=1,235
+python3 scripts/longitudinal.py    # recomputes 91.5% (151/165), 165/362, IPW/Manski inputs from data/archive/
+python3 scripts/verify_atlas.py --skip-browser   # snapshot invariants, README, archive checks (no Chrome needed)
+python3 scripts/verify_atlas.py    # full suite incl. headless-Chrome E2E if Chrome is installed
+```
+
+Expected: headline 27.7% (164/592), 30d 25.4% (139/547), longitudinal 91.5% (151/165; 165/362 re-observed; IPW 89.7%; Manski [41.7%, 96.1%]). If `verify_atlas.py` prints `[SKIP] Browser E2E`, install Chrome/Chromium to run screenshot/overflow checks; all non-browser checks still run.
+
+1. Exact inputs: `data/snapshot-live.json`, `data/longitudinal.json`, `data/archive/2026-12-08.json` … `2026-12-12.json`.
+2. Regenerate fresh data (needs your own CoinGecko key, see Setup): `scripts/fetch_snapshot.py`; longitudinal: `scripts/longitudinal.py`; verify: `scripts/verify_atlas.py`.
 3. Full cohort CSV/JSON download from the dashboard.
 4. Permanent share surfaces: `?embed=1`, `?mint=<address>`, insight PNGs.
-5. Zero build step, no client-side API key.
+5. Zero build step, no client-side API key; `.env` is git-ignored and the key is read from env only, never written to output.
 
 ## Daily Mortality Brief
 
@@ -154,6 +180,7 @@ Attribution ("Market data by CoinGecko; mint/freeze authority verified via Solan
 
 ## Methodology & Limitations
 
+- **Counting units:** 1 row = 1 mint (token) represented by its deepest pool. 1,235 = unique mints 2026-12-12; 592 = subset aged ≥7d; 3,897 = union of unique mints over 8–12 Dec archives. Multi-pool mints contribute one row, so reserve/volume are deepest-pool values, not summed liquidity.
 - **Sample frame:** Stratified cross-section across 5 CoinGecko megafilter sort orders, de-duplicated by mint keeping the deepest pool. Rates are sample statistics, not random population launch rates.
 - **Single-snapshot survivorship & reserve proxy:** A single snapshot misses fully deleted pools, and current reserve proxies initial liquidity (`<$1k` reserve is 0% active by definition).
 - **Small-sample shrinkage:** The Paste-a-Mint calculator applies Empirical Bayes shrinkage (`k = 10` toward the overall cohort prior) so small cohorts (e.g. `byreal` n=2) never emit misleading `100.0%` predictions.
