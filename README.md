@@ -1,14 +1,14 @@
 # Long-Tail Mortality Atlas
 
-**Across 1,247 Solana tokens sampled from 5 CoinGecko megafilter strata, how many remain active past 1, 7, and 30 days — and which launchpads, reserve regimes, and onchain flags separate active pools from dead ones?**
+**Across 1,235 Solana tokens sampled from 5 CoinGecko megafilter strata, how many remain active past 1, 7, and 30 days — and which launchpads, reserve regimes, and onchain flags separate active pools from dead ones?**
 
 A cohort survival and market-structure study for the CoinGecko Long Tail hackathon (Analytics & Insights track). Static-first: a Python fetch script writes a cached snapshot JSON (`data/snapshot-live.json`); the dashboard is a single zero-build `index.html` with no client-side API key.
 
 ## Live Demo
 
 - **Live demo:** https://kamfaichoi.github.io/long-tail-mortality-atlas/
-- **Demo video:** https://youtu.be/gdYvFwelWAE
-- **Snapshot:** `2026-12-09T06:16:45Z` (`n = 1,247` unique Solana tokens across 5 CoinGecko strata; not a random launch cohort)
+- **Demo video:** https://youtu.be/o75p6KJxHV4
+- **Snapshot:** `2026-12-12` (`n = 1,235` unique Solana tokens across 5 CoinGecko strata; not a random launch cohort)
 
 ![Dashboard overview and Paste-a-Mint calculator](screenshots/dashboard-live.png)
 
@@ -20,31 +20,61 @@ A cohort survival and market-structure study for the CoinGecko Long Tail hackath
 
 ## Headline Findings
 
-From `data/snapshot-live.json` (`2026-12-09`): **1,247 unique Solana tokens** across 5 CoinGecko `/onchain/pools/megafilter` strata (`h24_volume_usd_desc` 443, `reserve_in_usd_desc` 385, `pool_created_at_desc` 187, `h24_volume_usd_asc` 158, `h24_tx_count_asc` 74).
+From `data/snapshot-live.json` (`2026-12-12`): **1,235 unique Solana tokens** across 5 CoinGecko `/onchain/pools/megafilter` strata (newest / quietest / most-active; not a random launch cohort).
+
+> **Read this first:** birth-cohort studies report day-7 survival ~0.4–2.3%. Our 27.7% is an indexed-sample rate, not launch survival, and does not contradict them. Longitudinal same-mint follow-up (8–12 Dec, 3,897 unique mints): alive pools persisted **91.5% (151/165, 95% CI 86–95%) over 4 days**; daily persistence 88–93%. Mortality is front-loaded. Absence ≠ death (newest stratum re-observed 0/194; large-reserve 343/388), so persistence is conditional on re-observation. Reproduce: `python3 scripts/longitudinal.py`.
 
 | Metric / Horizon | Active | Denominator | Rate | 95% Wilson CI |
 |---|---|---|---|---|
-| Active among age ≥ 1d (Standard) | 197 | 718 | 27.4% | [24.3%–30.8%] |
-| Active among age ≥ 7d (Standard) | 159 | 587 | 27.1% | [23.6%–30.8%] |
-| Active among age ≥ 30d (Standard) | 135 | 548 | 24.6% | [21.2%–28.4%] |
-| Active among age ≥ 7d (Strict) | 153 | 587 | 26.1% | [22.7%–29.8%] |
+| Active among age ≥ 1d (Standard) | 209 | 721 | 29.0% | 25.8–32.4% |
+| Active among age ≥ 7d (Standard) | 164 | 592 | 27.7% | 24.3–31.4% |
+| Active among age ≥ 30d (Standard) | 139 | 547 | 25.4% | 21.9–29.2% |
+| Active among age ≥ 7d (Strict) | 156 | 592 | 26.4% | 23.0–30.0% |
 
 "Standard active" = pool reserve ≥ $1,000 **and** 24h volume ≥ $100 at observation ("Strict" = ≥ $10,000 reserve and ≥ $1,000 volume).
 
-1. **Launchpad divergence (groups with n ≥ 20 aged ≥ 7d):** Established CLMMs retain far higher 7-day activity (**`orca`: 61.3%** [19/31], **`raydium-clmm`: 37.9%** [127/335]) than bonding/meme DEXs (**`pumpswap`: 4.2%** [4/95], **`pump-fun`: 0.0%** [0/27]). Small-sample DEXs (`byreal`, `manifest`, `raydium-launchlab`, `meteora-dbc`) are flagged **Low n** and excluded from rankings.
-2. **Fixed-denominator monotonicity:** On the fixed mature cohort (`age ≥ 30d`, n=548), activity decreases monotonically across stricter thresholds: any 24h volume > $0 (**58.2%**, 319/548) → vol ≥ $100 (**24.6%**, 135/548) → Standard (**24.6%**, 135/548) → Strict (**23.9%**, 131/548) → Deep ≥$100k/≥$10k (**23.0%**, 126/548).
-3. **Simpson's paradox on mint/freeze authority:** Mint and freeze authority are verified directly onchain via Solana RPC (`1,247/1,247` = 100%). Raw active-mint tokens appear more active (`69.2%` vs `24.1%` revoked) because active-mint tokens are predominantly institutional/bridged assets (`USDT`, `PYUSD`, `WBTC`, `TSLAx`) on CLMM DEXs, while long-tail launchpads revoke authority by default.
-4. **Phantom CLMM reserves:** `261` pools (`247` on `raydium-clmm`) report `≥$10M` reserve with `<$100` 24h volume (stale/virtual concentrated-liquidity quotes), demonstrating why reserve alone cannot define token survival.
+1. **Launchpad divergence (groups with n ≥ 20 aged ≥ 7d):** Established CLMMs retain far higher 7-day activity (**`orca`: 81.5%** [22/27], **`raydium-clmm`: 36.5%** [128/351]) than bonding/meme DEXs (**`pumpswap`: 3.3%** [5/151]; `pump-fun` 0/11 is Low n — most survivors graduate off the bonding curve, so current deepest-pool DEX ≠ birth launchpad). Small-sample DEXs (`byreal`, `manifest`, `raydium-launchlab`, `meteora-dbc`) are flagged **Low n** and excluded from rankings.
+2. **Fixed-denominator monotonicity:** On the fixed mature cohort (`age ≥ 30d`, n=547), activity is non-increasing across stricter thresholds: any 24h volume > $0 (**40.4%**, 221/547) → vol ≥ $100 (**25.4%**, 139/547) → Standard (**25.4%**, 139/547) → Strict (**24.7%**, 135/547) → Deep ≥$100k/≥$10k (**24.3%**, 133/547). The vol≥$100 and Standard steps coincide because every ≥30d pool with ≥$100 volume also holds ≥$1k reserve in this snapshot.
+3. **Simpson's paradox on mint/freeze authority:** Mint and freeze authority are verified directly onchain via Solana RPC (mint active 44/1,235, freeze 39/1,235 in 2026-12-12 snapshot). Raw active-mint tokens appear more active (`87.8%` [36/41] vs `23.2%` [128/551] revoked) because active-mint tokens are predominantly institutional/bridged assets (`USDT`, `PYUSD`, `WBTC`, `TSLAx`) on CLMM DEXs, while long-tail launchpads revoke authority by default.
+4. **Phantom CLMM reserves:** `265` pools report `≥$10M` reserve with `<$100` 24h volume (stale/virtual concentrated-liquidity quotes), demonstrating why reserve alone cannot define token survival.
+
+## Definition inflation (original finding)
+
+On the identical age-≥7d denominator (n=592, 2026-12-12), “alive” ranges from **99.2%** (587/592, any reserve > $0) to **78.2%** (reserve ≥$100), **41.9%** (any 24h volume), **27.7%** Standard (164/592), and **26.4%** Strict (156/592) — a **3.6× definition-inflation multiplier** inside one sample. Versus birth-cohort day-7 survival (~0.4–2.3%), the indexed-sample rate is **12–69×** higher purely from denominator choice. The dashboard publishes the full ladder; no single definition is hidden.
+
+
+## Longitudinal original findings (8–12 Dec archives)
+
+- **Age hazard cliff:** pooled daily death hazard by pool age: <1d **48.0%** (49/102) → 1–7d 16.5% → 7–30d **1.1%** (1/87) → 90–365d 0.9% (conditional on re-observation).
+- **Two death modes, zero overlap:** 71 daily deaths = 41 reserve collapses (all pumpswap, median reserve $103,760 → $0.0025, volume rising) + 30 volume collapses (27 raydium-clmm, median reserve $1.65B unchanged, volume → $0).
+- **Phantom immortality:** phantom pools stayed phantom in 1,013/1,015 re-observed transitions (99.8%).
+- **Selection bounds:** 91.5% persistence conditions on re-observation (165/362 baseline-alive); IPW by stratum = 89.7%; Manski bounds [41.7%, 96.1%]. Pooled daily persistence 90.9% (709/780).
+
+## Paste-a-Mint Risk Score (0–100)
+
+Every mint gets a transparent score (higher = riskier): forecast mortality ≤55 + mint/freeze authority ≤24 (live Solana RPC when not in cohort) + reserve band ≤12 + current activity ≤9. Components are displayed with the score. Identical formula for all mints; not financial advice.
+
+## One-chart insight cards
+
+The insight-card generator exports 1600×900 PNGs (front-loaded mortality 91.5%, definition inflation, mortality funnel) with definition, denominator and CoinGecko attribution baked in, plus copy-ready post text — shareable without becoming misinformation.
+
+## Reproducibility checklist
+
+1. Exact inputs: `data/snapshot-live.json`, `data/longitudinal.json`.
+2. Regenerate/verify: `scripts/fetch_snapshot.py`, `scripts/longitudinal.py`, `scripts/verify_atlas.py`.
+3. Full cohort CSV/JSON download from the dashboard.
+4. Permanent share surfaces: `?embed=1`, `?mint=<address>`, insight PNGs.
+5. Zero build step, no client-side API key.
 
 ## Daily Mortality Brief
 
 The dashboard computes a **Daily Mortality Brief** directly from the loaded snapshot (`data/snapshot-live.json`) near the top of the page, summarizing:
 
-- Snapshot UTC date and total observed tokens (`n=1,247`)
-- 7d (`27.1%`, `159/587`) and 30d (`24.6%`, `135/548`) Standard active rates
-- Best and weakest launchpads among groups with `n ≥ 20` aged ≥ 7d (`orca 61.3%` vs. `pump-fun 0.0%` / `pumpswap 4.2%`)
-- Phantom/ghost reserve count (`261` pools ≥$10M reserve with <$100 24h volume) and the 5-strata non-random sample caveat
-- **Copy for X** button producing a ≤280-character post with the live demo URL and clipboard fallback feedback, alongside a **100-token icon array** (`27/100` at 7d, toggleable to `25/100` at 30d)
+- Snapshot date and total observed tokens (`n=1,235`, 2026-12-12)
+- 7d (`27.7%`, `164/592`) and 30d (`25.4%`, `139/547`) Standard active rates + longitudinal persistence 91.5%/4d
+- Best and weakest launchpads among groups with `n ≥ 20` aged ≥ 7d (`orca 81.5%` vs. `pumpswap 3.3%`)
+- Phantom/ghost reserve count (`265` pools ≥$10M reserve with <$100 24h volume) and the 5-strata non-random sample caveat
+- **Copy for X** button producing a ≤280-character post with the live demo URL and clipboard fallback feedback, alongside a **100-token icon array** (`28/100` at 7d, toggleable to `25/100` at 30d)
 
 ## Embed & Share
 
@@ -127,7 +157,7 @@ Attribution ("Market data by CoinGecko; mint/freeze authority verified via Solan
 - **Sample frame:** Stratified cross-section across 5 CoinGecko megafilter sort orders, de-duplicated by mint keeping the deepest pool. Rates are sample statistics, not random population launch rates.
 - **Single-snapshot survivorship & reserve proxy:** A single snapshot misses fully deleted pools, and current reserve proxies initial liquidity (`<$1k` reserve is 0% active by definition).
 - **Small-sample shrinkage:** The Paste-a-Mint calculator applies Empirical Bayes shrinkage (`k = 10` toward the overall cohort prior) so small cohorts (e.g. `byreal` n=2) never emit misleading `100.0%` predictions.
-- **Unmeasured / biased covariates:** `gt_score` and `top10_holder_share` enrichment in the initial snapshot clustered on the first 400 tokens (`pool_created_at_desc` and `h24_volume_usd_asc`); `scripts/fetch_snapshot.py` has been updated to use stratified round-robin sampling for future runs. `death_day`, `cause_of_death`, `serial_deployer`, and `lp_burned` are `null` in single-snapshot mode and are never fabricated.
+- **Unmeasured / biased covariates:** `gt_score` and `top10_holder_share` enrichment clustered on newest/quietest strata (GT Score: 185 newest + 160 quietest + 54 tx-asc + 1 active of 400); `scripts/fetch_snapshot.py` has been updated to use stratified round-robin sampling for future runs. `death_day`, `cause_of_death`, `serial_deployer`, and `lp_burned` are `null` in single-snapshot mode and are never fabricated.
 
 ## Longitudinal Snapshot Plan
 
@@ -159,7 +189,8 @@ index.html                         Zero-build dashboard (vanilla JS + inline SVG
 README.md                          Project documentation & methodology
 .env.example                       Environment variable template (COINGECKO_API_KEY, SOLANA_RPC_URL)
 .gitignore                         Excludes .env secrets and Python cache files
-data/snapshot-live.json            Live CoinGecko + Solana RPC snapshot (2026-12-09, n=1,247)
+data/snapshot-live.json            Live CoinGecko + Solana RPC snapshot (2026-12-12, n=1,235)
+data/longitudinal.json             Same-mint follow-up 8–12 Dec (scripts/longitudinal.py)
 docs/longitudinal-snapshot-plan.md Daily UTC archiving plan, death_day & KM rules
 scripts/fetch_snapshot.py          CoinGecko + Solana RPC pipeline (stratified enrichment)
 scripts/archive_snapshot.py        Stdlib-only snapshot validator & dated archive manifest builder
