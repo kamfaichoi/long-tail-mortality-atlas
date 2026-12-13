@@ -1,0 +1,117 @@
+{
+ "dates": [
+  "2026-12-08",
+  "2026-12-09",
+  "2026-12-10",
+  "2026-12-11",
+  "2026-12-12"
+ ],
+ "n_per_day": {
+  "2026-12-08": 1243,
+  "2026-12-09": 1247,
+  "2026-12-10": 1248,
+  "2026-12-11": 1233,
+  "2026-12-12": 1235
+ },
+ "unique_mints_ever": 3897,
+ "transitions": [
+  {
+   "from": "2026-12-08",
+   "to": "2026-12-09",
+   "reobserved": 569,
+   "presence_retention": 0.4578,
+   "alive_from_reobserved": 192,
+   "stay_alive": 178,
+   "persistence": 0.9271,
+   "persistence_ci95": [
+    0.8813,
+    0.9561
+   ],
+   "died": 14,
+   "revived": 3
+  },
+  {
+   "from": "2026-12-09",
+   "to": "2026-12-10",
+   "reobserved": 571,
+   "presence_retention": 0.4579,
+   "alive_from_reobserved": 193,
+   "stay_alive": 169,
+   "persistence": 0.8756,
+   "persistence_ci95": [
+    0.8216,
+    0.915
+   ],
+   "died": 24,
+   "revived": 2
+  },
+  {
+   "from": "2026-12-10",
+   "to": "2026-12-11",
+   "reobserved": 550,
+   "presence_retention": 0.4407,
+   "alive_from_reobserved": 209,
+   "stay_alive": 189,
+   "persistence": 0.9043,
+   "persistence_ci95": [
+    0.8568,
+    0.9372
+   ],
+   "died": 20,
+   "revived": 0
+  },
+  {
+   "from": "2026-12-11",
+   "to": "2026-12-12",
+   "reobserved": 573,
+   "presence_retention": 0.4647,
+   "alive_from_reobserved": 186,
+   "stay_alive": 173,
+   "persistence": 0.9301,
+   "persistence_ci95": [
+    0.8841,
+    0.9587
+   ],
+   "died": 13,
+   "revived": 0
+  }
+ ],
+ "note": "Absence from a later stratified snapshot is not death; persistence is conditional on re-observation. See README.",
+ "span": {
+  "from": "2026-12-08",
+  "to": "2026-12-12",
+  "days": 4,
+  "reobserved": 416,
+  "of": 1243,
+  "presence_retention": 0.3347,
+  "alive_from_reobserved": 165,
+  "stay_alive": 151,
+  "persistence": 0.9152,
+  "persistence_ci95": [
+   0.8626,
+   0.9488
+  ],
+  "retention_by_stratum": {
+   "h24_tx_count_asc": {
+    "n": 75,
+    "reobserved": 1
+   },
+   "h24_volume_usd_asc": {
+    "n": 156,
+    "reobserved": 23
+   },
+   "h24_volume_usd_desc": {
+    "n": 430,
+    "reobserved": 49
+   },
+   "pool_created_at_desc": {
+    "n": 194,
+    "reobserved": 0
+   },
+   "reserve_in_usd_desc": {
+    "n": 388,
+    "reobserved": 343
+   }
+  }
+ }
+}
