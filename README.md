@@ -7,7 +7,7 @@ A cohort survival and market-structure study for the CoinGecko Long Tail hackath
 ## Live Demo
 
 - **Live demo:** https://kamfaichoi.github.io/long-tail-mortality-atlas/
-- **Demo video:** https://youtu.be/o75p6KJxHV4
+- **Demo video:** https://youtu.be/o75p6KJxHV4 (earlier snapshot; refreshed V5 cut with 2026-12-12 figures pending upload — headline numbers in this README/site supersede the video)
 - **Snapshot:** `2026-12-12` (`n = 1,235` unique Solana tokens across 5 CoinGecko strata; not a random launch cohort)
 
 ![Dashboard overview and Paste-a-Mint calculator](screenshots/dashboard-live.png)
@@ -86,7 +86,7 @@ python3 scripts/verify_atlas.py    # full suite incl. headless-Chrome E2E if Chr
 
 Expected: headline 27.7% (164/592), 30d 25.4% (139/547), longitudinal 91.5% (151/165; 165/362 re-observed; IPW 89.7% (restricted to strata with re-observation, 277/362 baseline-alive; newest stratum 85 excluded — positivity limit); Manski [41.7%, 96.1%]). If `verify_atlas.py` prints `[SKIP] Browser E2E`, install Chrome/Chromium to run screenshot/overflow checks; all non-browser checks still run.
 
-1. Exact inputs: `data/snapshot-live.json`, `data/longitudinal.json`, `data/archive/2026-12-08.json` … `2026-12-12.json`.
+1. Exact inputs: `data/snapshot-live.json`, `data/longitudinal.json`, `data/archive/2026-12-08.json` … `2026-12-13.json`.
 2. Regenerate fresh data (needs your own CoinGecko key, see Setup): `scripts/fetch_snapshot.py`; longitudinal: `scripts/longitudinal.py`; verify: `scripts/verify_atlas.py`.
 3. Full cohort CSV/JSON download from the dashboard.
 4. Permanent share surfaces: `?embed=1`, `?mint=<address>`, insight PNGs.
@@ -134,6 +134,12 @@ The header parses `meta.generated_at` in UTC and displays data age:
 - `> 48h – 7d`: **Aging**
 - `> 7d`: **Stale** warning banner
 - Date-only timestamps (no time component) display only the date and never claim live status.
+- **Frozen cohort:** the headline cohort is intentionally frozen at the
+  2026-12-12 snapshot (n=1,235) so every number reproduces exactly from
+  committed data; daily archives continue in `data/archive/`
+  (2026-12-08…13). An "Aging" badge after 2026-12-14 means
+  frozen-for-reproducibility, not a broken pipeline. Paste-a-Mint
+  mint/freeze authority checks remain live via Solana RPC.
 
 ### External cohort sources (0.4–2.3%) & Kaplan–Meier panel
 
