@@ -112,6 +112,169 @@
     "n": 388,
     "reobserved": 343
    }
+  },
+  "baseline_alive": 362,
+  "ipw_restricted": 0.8974,
+  "ipw_coverage": "277/362 baseline-alive; strata with 0 re-observed excluded (positivity limit)",
+  "manski_bounds": [
+   0.4171,
+   0.9613
+  ],
+  "strata_baseline_alive": {
+   "pool_created_at_desc": {
+    "base": 85,
+    "re": 0,
+    "stay": 0
+   },
+   "h24_volume_usd_desc": {
+    "base": 155,
+    "re": 46,
+    "stay": 40
+   },
+   "reserve_in_usd_desc": {
+    "base": 122,
+    "re": 119,
+    "stay": 111
+   }
   }
+ },
+ "km": {
+  "from": "2026-12-08",
+  "to": "2026-12-12",
+  "standard": {
+   "baseline_alive": 362,
+   "never_reobserved_censored_day0": 160,
+   "definition": "standard >=$1k/>= $100",
+   "rows": [
+    {
+     "day": 0,
+     "at_risk": 362,
+     "events": 0,
+     "censored": 160,
+     "survival": 1.0,
+     "se": 0.0,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "day": 1,
+     "at_risk": 202,
+     "events": 14,
+     "censored": 16,
+     "survival": 0.9307,
+     "se": 0.0179,
+     "ci95": [
+      0.8957,
+      0.9657
+     ]
+    },
+    {
+     "day": 2,
+     "at_risk": 172,
+     "events": 4,
+     "censored": 7,
+     "survival": 0.909,
+     "se": 0.0205,
+     "ci95": [
+      0.8689,
+      0.9492
+     ]
+    },
+    {
+     "day": 3,
+     "at_risk": 161,
+     "events": 1,
+     "censored": 5,
+     "survival": 0.9034,
+     "se": 0.0211,
+     "ci95": [
+      0.862,
+      0.9448
+     ]
+    },
+    {
+     "day": 4,
+     "at_risk": 155,
+     "events": 4,
+     "censored": 151,
+     "survival": 0.8801,
+     "se": 0.0236,
+     "ci95": [
+      0.8339,
+      0.9263
+     ]
+    }
+   ]
+  },
+  "strict": {
+   "baseline_alive": 268,
+   "never_reobserved_censored_day0": 69,
+   "definition": "strict >=$10k/>= $1k",
+   "rows": [
+    {
+     "day": 0,
+     "at_risk": 268,
+     "events": 0,
+     "censored": 69,
+     "survival": 1.0,
+     "se": 0.0,
+     "ci95": [
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "day": 1,
+     "at_risk": 199,
+     "events": 16,
+     "censored": 15,
+     "survival": 0.9196,
+     "se": 0.0193,
+     "ci95": [
+      0.8818,
+      0.9574
+     ]
+    },
+    {
+     "day": 2,
+     "at_risk": 168,
+     "events": 5,
+     "censored": 7,
+     "survival": 0.8922,
+     "se": 0.0223,
+     "ci95": [
+      0.8486,
+      0.9358
+     ]
+    },
+    {
+     "day": 3,
+     "at_risk": 156,
+     "events": 2,
+     "censored": 5,
+     "survival": 0.8808,
+     "se": 0.0234,
+     "ci95": [
+      0.8349,
+      0.9266
+     ]
+    },
+    {
+     "day": 4,
+     "at_risk": 149,
+     "events": 10,
+     "censored": 139,
+     "survival": 0.8217,
+     "se": 0.0283,
+     "ci95": [
+      0.7662,
+      0.8772
+     ]
+    }
+   ]
+  },
+  "caveat": "Absence=censoring at last re-observation; first inactive=event (revivals ignored); never-reobserved censored day 0, enter no risk set; informative censoring likely -- read with Manski/IPW."
  }
 }
