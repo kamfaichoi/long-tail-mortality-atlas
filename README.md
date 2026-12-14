@@ -22,7 +22,7 @@ A cohort survival and market-structure study for the CoinGecko Long Tail hackath
 
 From `data/snapshot-live.json` (`2026-12-12`): **1,235 unique Solana tokens** across 5 CoinGecko `/onchain/pools/megafilter` strata (newest / quietest / most-active; not a random launch cohort).
 
-> **Read this first — units and denominators:** **1,235** = unique mint addresses (tokens) in the 2026-12-12 snapshot, de-duplicated by mint keeping only each mint's deepest pool (other pools ignored; reserve/volume may understate total mint liquidity). **592** = subset of those 1,235 whose deepest pool was aged ≥7d (164/592 = 27.7%). **3,897** = union of unique mints across five daily archives 8–12 Dec (daily n ≈ 1,233–1,248), not a single-day denominator. Birth-cohort studies report day-7 survival ~0.4–2.3%; our 27.7% is an indexed-sample rate, not launch survival.
+> **Read this first — units and denominators:** **1,235** = unique mint addresses (tokens) in the 2026-12-12 snapshot, de-duplicated by mint keeping only each mint's deepest pool (other pools ignored; reserve/volume may understate total mint liquidity). **592** = subset of those 1,235 whose deepest pool was aged ≥7d (164/592 = 27.7%). **3,897** = union of unique mints across five daily archives 8–12 Dec (daily n ≈ 1,233–1,248), not a single-day denominator. Birth-cohort studies report day-7 survival ~0.4–2.3% (sources below); our 27.7% is an indexed-sample rate, not launch survival.
 >
 > **91.5%, same screen:** **151/165 = 91.5%** (95% CI 86–95%) of baseline-alive mints that were re-observed stayed alive over 4 days; only **165/362 (45.6%)** of baseline-alive mints were re-observed. Stratum IPW = **89.7%**. Assumption-free Manski bounds = **[41.7%, 96.1%]** — worst-case bounds if every unobserved mint died or survived, **not** a confidence interval. Do not quote 91.5% as survival of all 362. Daily persistence 88–93%; absence ≠ death. Reproduce: `python3 scripts/longitudinal.py`.
 
@@ -84,7 +84,7 @@ python3 scripts/verify_atlas.py --skip-browser   # snapshot invariants, README, 
 python3 scripts/verify_atlas.py    # full suite incl. headless-Chrome E2E if Chrome is installed
 ```
 
-Expected: headline 27.7% (164/592), 30d 25.4% (139/547), longitudinal 91.5% (151/165; 165/362 re-observed; IPW 89.7%; Manski [41.7%, 96.1%]). If `verify_atlas.py` prints `[SKIP] Browser E2E`, install Chrome/Chromium to run screenshot/overflow checks; all non-browser checks still run.
+Expected: headline 27.7% (164/592), 30d 25.4% (139/547), longitudinal 91.5% (151/165; 165/362 re-observed; IPW 89.7% (restricted to strata with re-observation, 277/362 baseline-alive; newest stratum 85 excluded — positivity limit); Manski [41.7%, 96.1%]). If `verify_atlas.py` prints `[SKIP] Browser E2E`, install Chrome/Chromium to run screenshot/overflow checks; all non-browser checks still run.
 
 1. Exact inputs: `data/snapshot-live.json`, `data/longitudinal.json`, `data/archive/2026-12-08.json` … `2026-12-12.json`.
 2. Regenerate fresh data (needs your own CoinGecko key, see Setup): `scripts/fetch_snapshot.py`; longitudinal: `scripts/longitudinal.py`; verify: `scripts/verify_atlas.py`.
@@ -134,6 +134,30 @@ The header parses `meta.generated_at` in UTC and displays data age:
 - `> 48h – 7d`: **Aging**
 - `> 7d`: **Stale** warning banner
 - Date-only timestamps (no time component) display only the date and never claim live status.
+
+### External cohort sources (0.4–2.3%) & Kaplan–Meier panel
+
+The 0.4–2.3% birth-cohort range is cited from competitor hackathon studies
+(definitions differ; cited for denominator contrast, never pooled with ours):
+
+- **0.4%** = 11/3,126 Pump.fun tokens alive at day 7 (reserve ≥$1k & 24h vol ≥$100):
+  https://github.com/letiggo/solana-launchpad-survival
+- **2.3%** = 11/474 Dec-1 cohort alive at day 7 (reserve ≥$1k & 24h vol >$0):
+  https://github.com/gitgit-ui/launchpad-survival-atlas
+
+**Kaplan–Meier (activated from dated archives):** discrete-time KM on
+baseline-alive mints (2026-12-08 → 2026-12-12), computed by
+`scripts/longitudinal.py` into `data/longitudinal.json` (`km`). Event = first
+archive day re-observed inactive (absorbing convention, revivals ignored);
+absence = censoring at last re-observation, never death; never-re-observed
+mints censored at day 0 enter no risk set. Standard S(4) and Strict S(4) are
+printed by the script with at-risk/event/censored tables and Greenwood 95%
+CIs on the dashboard. Censoring is plausibly informative (strata rotate), so
+S(t) is conditional persistence — read with Manski [41.7%, 96.1%] / IPW 89.7%.
+
+**Share surfaces:** `?mint=<address>` deep link (auto-runs Paste-a-Mint and
+scrolls to it), Copy ?mint= link, Copy verdict + link, recent-query chips
+(localStorage, this browser only), `?embed=1`.
 
 ## Setup
 

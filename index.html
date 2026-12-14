@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Long-Tail Mortality Atlas — Solana Token Survival &amp; Risk Analytics</title>
-<meta name="description" content="1,235 Solana tokens, 5 CoinGecko strata (2026-12-12): 27.7% (164/592) active at ≥7d indexed-sample rate; same-mint longitudinal persistence 91.5% (151/165) over 4 days, conditional on re-observation: 165/362 baseline-alive re-observed; IPW 89.7%; Manski bounds [41.7%, 96.1%] (assumption-free bounds, not a CI). Paste-a-Mint + Solana RPC authority checks.">
+<meta name="description" content="1,235 Solana tokens, 5 CoinGecko strata (2026-12-12): 27.7% (164/592) active at ≥7d indexed-sample rate; same-mint longitudinal persistence 91.5% (151/165) over 4 days, conditional on re-observation: 165/362 baseline-alive re-observed; IPW 89.7% (restricted: strata with re-observation only, 277/362 baseline-alive; newest stratum 85 excluded — positivity limit); Manski bounds [41.7%, 96.1%] (assumption-free bounds, not a CI). Paste-a-Mint + Solana RPC authority checks.">
 <link rel="canonical" href="https://kamfaichoi.github.io/long-tail-mortality-atlas/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Long-Tail Mortality Atlas — Solana Token Survival &amp; Risk Analytics">
-<meta property="og:description" content="Mortality is front-loaded: 27.7% indexed-sample active at ≥7d, but alive pools persist 91.5% (151/165) over 4 days, conditional on re-observation: 165/362 baseline-alive re-observed; IPW 89.7%; Manski bounds [41.7%, 96.1%] (assumption-free bounds, not a CI). Check any mint.">
+<meta property="og:description" content="Mortality is front-loaded: 27.7% indexed-sample active at ≥7d, but alive pools persist 91.5% (151/165) over 4 days, conditional on re-observation: 165/362 baseline-alive re-observed; IPW 89.7% (restricted: strata with re-observation only, 277/362 baseline-alive; newest stratum 85 excluded — positivity limit); Manski bounds [41.7%, 96.1%] (assumption-free bounds, not a CI). Check any mint.">
 <meta property="og:url" content="https://kamfaichoi.github.io/long-tail-mortality-atlas/">
 <meta property="og:image" content="https://kamfaichoi.github.io/long-tail-mortality-atlas/screenshots/dashboard-live.png">
 <meta property="og:image:alt" content="Long-Tail Mortality Atlas dashboard showing 1,235 Solana tokens, 7d/30d survival rates, and Paste-a-Mint calculator">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Long-Tail Mortality Atlas — Solana Token Survival &amp; Risk Analytics">
-<meta name="twitter:description" content="27.7% (164/592) 7d active, 1,235 tokens; alive pools persist 91.5% (151/165)/4d, conditional on re-observation: 165/362 baseline-alive re-observed; IPW 89.7%; Manski bounds [41.7%, 96.1%] (assumption-free bounds, not a CI). Mortality is front-loaded. Check any mint.">
+<meta name="twitter:description" content="27.7% (164/592) 7d active, 1,235 tokens; alive pools persist 91.5% (151/165)/4d, conditional on re-observation: 165/362 baseline-alive re-observed; IPW 89.7% (restricted: strata with re-observation only, 277/362 baseline-alive; newest stratum 85 excluded — positivity limit); Manski bounds [41.7%, 96.1%] (assumption-free bounds, not a CI). Mortality is front-loaded. Check any mint.">
 <meta name="twitter:image" content="https://kamfaichoi.github.io/long-tail-mortality-atlas/screenshots/dashboard-live.png">
 <style>
 :root{
@@ -135,7 +135,7 @@ section[id],h2[id]{scroll-margin-top:120px}
   <a class="skip" href="#calcSection">Skip to Paste-a-Mint</a>
   <header>
     <h1>Long-Tail Mortality Atlas</h1>
-    <p class="sub" id="heroLead">Only <strong>27.7% (164/592)</strong> of Solana pools aged ≥7d remain active across <strong id="heroCount">1,235 Solana tokens</strong> (5 CoinGecko megafilter strata, 2026-12-12). This is an indexed-sample rate, <b>not</b> birth-cohort launch survival (~0.4–2.3% in cohort studies) — see Longitudinal follow-up below. <strong>Mortality is front-loaded:</strong> alive pools stayed alive <strong>91.5% (151/165)</strong> over 4 days of same-mint follow-up — <strong>conditional on re-observation: 165/362 baseline-alive re-observed; IPW 89.7%; Manski bounds [41.7%, 96.1%] (assumption-free bounds, not a CI)</strong>.</p>
+    <p class="sub" id="heroLead">Only <strong>27.7% (164/592)</strong> of Solana pools aged ≥7d remain active across <strong id="heroCount">1,235 Solana tokens</strong> (5 CoinGecko megafilter strata, 2026-12-12). This is an indexed-sample rate, <b>not</b> birth-cohort launch survival (~0.4–2.3% in cohort studies) — see Longitudinal follow-up below. <strong>Mortality is front-loaded:</strong> alive pools stayed alive <strong>91.5% (151/165)</strong> over 4 days of same-mint follow-up — <strong>conditional on re-observation: 165/362 baseline-alive re-observed; IPW 89.7% (restricted: strata with re-observation only, 277/362 baseline-alive; newest stratum 85 excluded — positivity limit); Manski bounds [41.7%, 96.1%] (assumption-free bounds, not a CI)</strong>.</p>
     <div class="meta-strip" id="metaStrip">
       <span class="badge acc" id="snapDateBadge">Loading snapshot…</span>
       <span class="badge" id="freshnessBadge" title="Fresh <=48h, Aging >48h-7d, Stale >7d">Checking age…</span>
@@ -146,7 +146,7 @@ section[id],h2[id]{scroll-margin-top:120px}
     <div class="card" style="margin:0 0 14px;padding:14px 16px" aria-label="Survival funnel">
       <strong>Mortality funnel (indexed sample, 2026-12-12):</strong>
       1,235 tokens sampled → 721 aged ≥1d, 209 alive (29.0%) → 592 aged ≥7d, 164 alive (27.7%) → 547 aged ≥30d, 139 alive (25.4%).
-      <span class="mut">Different denominators per horizon (age eligibility), not a single cohort curve. Birth-cohort day-7 survival is ~0.4–2.3%; alive pools then persist 91.5% (151/165)/4d, conditional on re-observation: 165/362 baseline-alive re-observed; IPW 89.7%; Manski bounds [41.7%, 96.1%] (assumption-free bounds, not a CI). Data powered by CoinGecko.</span>
+      <span class="mut">Different denominators per horizon (age eligibility), not a single cohort curve. Birth-cohort day-7 survival is ~0.4–2.3%; alive pools then persist 91.5% (151/165)/4d, conditional on re-observation: 165/362 baseline-alive re-observed; IPW 89.7% (restricted: strata with re-observation only, 277/362 baseline-alive; newest stratum 85 excluded — positivity limit); Manski bounds [41.7%, 96.1%] (assumption-free bounds, not a CI). Data powered by CoinGecko.</span>
     </div>
     <div class="card" style="margin:0 0 14px;padding:14px 16px" aria-label="Counting units">
       <strong>Counting units — read before quoting:</strong>
@@ -154,6 +154,17 @@ section[id],h2[id]{scroll-margin-top:120px}
       <b>592</b> = the subset of those 1,235 mints whose deepest pool was aged ≥7d (164/592 = 27.7%); it is not 592 extra pools.
       <b>3,897</b> = unique mints ever seen across the five daily archives 8–12 Dec (daily n ≈ 1,233–1,248, overlapping); it is a union over time, not a single-day denominator.
       “Pool” below always means a mint's deepest observed pool unless stated otherwise.
+    </div>
+    <div class="card" style="margin:0 0 14px;padding:16px" aria-label="Champion summary and dual-source check">
+      <p style="margin:0 0 10px;font-size:1.15rem;line-height:1.45"><strong>Most Solana long-tail tokens die in week one; the ones still alive then usually stay alive — but only if you count honestly.</strong></p>
+      <p class="mut" style="margin:0 0 12px">27.7% (164/592) indexed pools aged ≥7d are Standard-active; alive, re-observed pools persisted 91.5% (151/165) over 4 days (165/362 re-observed; IPW 89.7% (restricted: strata with re-observation only, 277/362 baseline-alive; newest stratum 85 excluded — positivity limit); Manski [41.7%, 96.1%], not a CI). Paste any mint for a 10-second pre-buy check.</p>
+      <div class="table-wrap"><table aria-label="CoinGecko and Solana RPC dual-source blind spots">
+        <tr><th>Source alone</th><th>What it sees</th><th>Blind spot</th></tr>
+        <tr><td><b>CoinGecko only</b></td><td>Market trajectory: reserve, volume, age, launchpad, cohort mortality (n=1,235)</td><td>Cannot see a live mint/freeze authority trap on-chain</td></tr>
+        <tr><td><b>Solana RPC only</b></td><td>Live authority state for one mint, right now</td><td>Cannot see whether similar tokens usually die, or how “alive” was defined</td></tr>
+        <tr><td><b>Both, in Paste-a-Mint</b></td><td>Cohort mortality context <b>×</b> live RPC authority, labelled Observed vs Cohort-based estimate</td><td>Neither source is decorative — remove either and the verdict is incomplete</td></tr>
+      </table></div>
+      <p class="mut" style="margin:10px 0 0">Audit it: <span class="mono">python3 reproducibility/reproduce.py</span> recomputes the headline numbers from committed archives in under a minute, no API key.</p>
     </div>
     <div class="row non-embed">
       <button id="heroPasteCta" type="button">Check a Mint (Paste-a-Mint)</button>
@@ -190,13 +201,14 @@ section[id],h2[id]{scroll-margin-top:120px}
       </div>
       <p class="mut"><b>Selection honesty:</b> 91.5% conditions on re-observation (165/362 baseline-alive re-observed; newest stratum 0/194). Inverse-probability weighting by stratum gives <strong>89.7%</strong>; assumption-free Manski bounds are [41.7%, 96.1%]. Pooled daily persistence is 90.9% (709/780) — the 4-day 91.5% does not compound because later re-observation selects stronger pools. We publish the bounds, not just the headline.</p>
       <p class="mut"><b>Reconciling 27.7% vs 0.4–2.3%:</b> birth-cohort studies follow every launch, including the vast majority that never gain liquidity; our headline describes pools CoinGecko still indexes. Both can be true — mortality is front-loaded. Absence from a later snapshot is <b>not</b> death (newest stratum re-observed 0/194 after 4 days; large-reserve 343/388), so persistence is conditional on re-observation and biased toward large-reserve pools. Reproduce: <span class="mono">python3 scripts/longitudinal.py</span>.</p>
+      <p class="mut"><b>External cohort sources for 0.4–2.3% (competitor hackathon studies, definitions differ — cited, not pooled):</b> 0.4% = 11/3,126 Pump.fun tokens alive at day 7 (reserve ≥$1k &amp; vol ≥$100), <a href="https://github.com/letiggo/solana-launchpad-survival" target="_blank" rel="noopener">letiggo/solana-launchpad-survival</a>; 2.3% = 11/474 Dec-1 cohort alive at day 7 (reserve ≥$1k &amp; vol &gt;$0), <a href="https://github.com/gitgit-ui/launchpad-survival-atlas" target="_blank" rel="noopener">gitgit-ui/launchpad-survival-atlas</a>. Both follow births; ours conditions on still being indexed — that denominator gap is the finding.</p>
       <div class="table-wrap"><table aria-label="At risk table"><tr><th>Transition</th><th>At risk (alive, re-observed)</th><th>Events (died)</th><th>Censored / absent*</th><th>Persistence</th></tr>
       <tr><td>12-08 → 12-09</td><td>192</td><td>14</td><td>—</td><td>92.7%</td></tr>
       <tr><td>12-09 → 12-10</td><td>193</td><td>24</td><td>—</td><td>87.6%</td></tr>
       <tr><td>12-10 → 12-11</td><td>209</td><td>20</td><td>—</td><td>90.4%</td></tr>
       <tr><td>12-11 → 12-12</td><td>186</td><td>13</td><td>—</td><td>93.0%</td></tr>
       <tr><td><b>12-08 → 12-12</b></td><td><b>165</b></td><td><b>14</b></td><td><b>197 of 362 baseline-alive not re-observed (165/362 = 45.6% re-observed)</b></td><td><b>91.5%</b></td></tr></table></div>
-      <p class="mut">*Absence is censoring, not death (SAMPL-style at-risk reporting; no Kaplan–Meier curve without observed death days). Method &amp; data: <span class="mono">scripts/longitudinal.py</span> · <span class="mono">data/longitudinal.json</span> · Data powered by CoinGecko.</p>
+      <p class="mut">*Absence is censoring, not death. The Kaplan–Meier panel below is computed from these dated archives (first re-observed-inactive day = event). Method &amp; data: <span class="mono">scripts/longitudinal.py</span> · <span class="mono">data/longitudinal.json</span> · Data powered by CoinGecko.</p>
     </section>
 
     
@@ -216,7 +228,7 @@ section[id],h2[id]{scroll-margin-top:120px}
       <div class="insight-grid">
         <div class="card" style="margin:0"><div class="big-num">3.6×</div><p class="mut">definition inflation inside one sample</p></div>
         <div class="card" style="margin:0"><div class="big-num">12–69×</div><p class="mut">indexed-sample vs birth-cohort denominator gap</p></div>
-        <div class="card" style="margin:0"><div class="big-num">91.5%</div><p class="mut">4-day persistence once alive &amp; re-observed (151/165; 165/362 re-observed; IPW 89.7%; Manski [41.7%, 96.1%], not a CI)</p></div>
+        <div class="card" style="margin:0"><div class="big-num">91.5%</div><p class="mut">4-day persistence once alive &amp; re-observed (151/165; 165/362 re-observed; IPW 89.7% (restricted: strata with re-observation only, 277/362 baseline-alive; newest stratum 85 excluded — positivity limit); Manski [41.7%, 96.1%], not a CI)</p></div>
       </div>
     </section>
 
@@ -268,10 +280,12 @@ section[id],h2[id]{scroll-margin-top:120px}
         <label for="calcMint" class="sr-only">Solana mint address</label>
         <input type="text" id="calcMint" placeholder="Paste Solana mint address (32–44 base58 chars)…">
         <button id="calcBtn" type="button">Forecast survival</button>
-        <button class="ghost" id="copyMintLinkBtn" type="button">Copy mint link</button>
+        <button class="ghost" id="copyMintLinkBtn" type="button">Copy ?mint= link</button>
+        <button class="ghost" id="copyVerdictBtn" type="button">Copy verdict + link</button>
         <span class="status-msg" id="mintLinkStatus" role="status" aria-live="polite"></span>
       </div>
       <div class="row" style="margin-top:8px" id="quickExamples"></div>
+      <div class="row" style="margin-top:8px" id="recentMints" aria-label="Recent mint queries"></div>
       <div class="row" style="margin-top:10px">
         <label class="mut">Launchpad <select id="calcLp"></select></label>
         <label class="mut">Reserve band (proxy) <select id="calcBand"><option>&lt;$1k</option><option>$1k–10k</option><option>$10k–100k</option><option>&gt;$100k</option></select></label>
@@ -303,7 +317,7 @@ section[id],h2[id]{scroll-margin-top:120px}
     </section>
 
     <section class="card non-embed" id="kmSection" aria-labelledby="kmHeading">
-      <h2 id="kmHeading">Strict vs. Standard activity sensitivity (Kaplan–Meier status)</h2>
+      <h2 id="kmHeading">Kaplan–Meier persistence from daily archives (Standard vs. Strict)</h2>
       <div class="row" id="kmControls">
         <label class="mut" for="deathDef">Definition</label>
         <select id="deathDef">
@@ -593,68 +607,38 @@ function renderCurves(){
   }
 }
 
-function kmCurve(list,strict){
-  const gen=new Date(SNAP.meta.generated_at).getTime();
-  const obs=list.map(t=>{
-    const age=(gen-new Date(t.created_at).getTime())/864e5;
-    const d=strict?t.death_day_strict:t.death_day;
-    return d!=null&&d<=30?{t:d,event:1}:{t:Math.min(age,30),event:0};
-  }).filter(o=>o.t>0);
-  const times=[...new Set(obs.filter(o=>o.event).map(o=>o.t))].sort((a,b)=>a-b);
-  let S=1; const pts=[[0,100]];
-  times.forEach(tt=>{
-    const atRisk=obs.filter(o=>o.t>=tt).length;
-    const deaths=obs.filter(o=>o.event&&o.t===tt).length;
-    if(atRisk>0)S*=1-deaths/atRisk;
-    pts.push([tt,100*S]);
-  });
-  return pts;
-}
-
-function renderKm(){
-  const hasDeathDays=TOKENS.some(t=>t.death_day!=null||t.death_day_strict!=null);
+let KM_CACHE=null;
+async function renderKm(){
   const mode=$("deathDef").value;
-  if(hasDeathDays&&mode!=="both"){
-    const strict=mode==="strict";
-    const g=groups("launchpad"), W=980, H=300, P={l:52,r:30,t:14,b:38};
-    const x=d=>P.l+(W-P.l-P.r)*d/30, y=v=>P.t+(H-P.t-P.b)*(1-v/100);
-    let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Kaplan-Meier curves">`;
-    [0,25,50,75,100].forEach(v=>{s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e2e5eb"/><text x="${P.l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#5c6270">${v}%</text>`;});
-    [0,7,14,21,30].forEach(d=>{s+=`<text x="${x(d)}" y="${H-12}" text-anchor="middle" font-size="12" fill="#5c6270">day ${d}</text>`;});
-    const names=Object.keys(g).filter(k=>g[k].length>=20).sort((a,b)=>g[b].length-g[a].length);
-    names.forEach((name,i)=>{
-      const pts=kmCurve(g[name],strict);
-      let d=`M${x(0)},${y(100)}`;
-      for(let j=1;j<pts.length;j++){d+=` L${x(pts[j][0])},${y(pts[j-1][1])} L${x(pts[j][0])},${y(pts[j][1])}`;}
-      d+=` L${x(30)},${y(pts[pts.length-1][1])}`;
-      s+=`<path d="${d}" fill="none" stroke="${COLORS[i%COLORS.length]}" stroke-width="2.5"/>`;
-    });
-    $("km").innerHTML=s+"</svg>";
-    $("kmLegend").innerHTML=names.map((n,i)=>`<span><span class="sw" style="background:${COLORS[i%COLORS.length]}"></span>${esc(n)} (n=${g[n].length})</span>`).join("");
-    $("kmNote").textContent="Continuous Kaplan–Meier estimator from archived death_day.";
-    $("kmExplain").textContent="Right-censored at token age for surviving pools.";
-    return;
-  }
-
-  // Single-snapshot mode: render honest Standard vs Strict sensitivity comparison (no fake 100% KM line)
-  const g=groups("launchpad");
-  const names=Object.keys(g).filter(k=>survival(g[k],7).n>=10).sort((a,b)=>survival(g[b],7).rate-survival(g[a],7).rate);
-  const rows=names.map(name=>{
-    const sStd=survival(g[name],7,false), sStr=survival(g[name],7,true);
-    const showStd=mode==="both"||mode==="standard", showStr=mode==="both"||mode==="strict";
-    return `<div style="margin-bottom:10px">
-      <div class="row" style="justify-content:space-between;margin-bottom:3px">
-        <span><strong>${esc(name)}</strong> <span class="mut">(n=${sStd.n} aged ≥7d)</span></span>
-        <span class="mut">${showStd?`Std: <strong>${fmtPct(sStd.rate)}</strong> ${fmtCI(sStd.alive,sStd.n)}`:""}${showStd&&showStr?" · ":""}${showStr?`Strict: <strong>${fmtPct(sStr.rate)}</strong>`:""}</span>
-      </div>
-      ${showStd?`<div class="bar-track" style="height:12px;margin-bottom:3px"><div class="bar-fill" style="height:12px;width:${(sStd.rate||0).toFixed(1)}%;background:${COLORS[0]}"></div></div>`:""}
-      ${showStr?`<div class="bar-track" style="height:12px"><div class="bar-fill" style="height:12px;width:${(sStr.rate||0).toFixed(1)}%;background:${COLORS[2]}"></div></div>`:""}
-    </div>`;
-  }).join("");
-  $("km").innerHTML=rows;
-  $("kmLegend").innerHTML=`<span><span class="sw" style="background:${COLORS[0]}"></span>Standard (≥$1k res &amp; ≥$100 vol)</span><span><span class="sw" style="background:${COLORS[2]}"></span>Strict (≥$10k res &amp; ≥$1k vol)</span>`;
-  $("kmNote").textContent=`Single-snapshot mode: ${names.length} launchpads with n ≥ 10 aged ≥7d.`;
-  $("kmExplain").textContent="Note on Kaplan–Meier: This single cross-sectional snapshot has 0 observed death_day timestamps (daily archiving in data/archive/ is required to observe exact death days). Rather than plotting a misleading 100% flat KM line, this panel compares Standard vs. Strict survival definitions across launchpads with ≥10 eligible tokens.";
+  try{
+    if(!KM_CACHE)KM_CACHE=(await (await fetch("data/longitudinal.json",{cache:"no-store"})).json()).km;
+  }catch(e){$("kmNote").textContent="KM data (data/longitudinal.json) not loaded.";return;}
+  const series=[];
+  if(mode!=="strict")series.push(["Standard ≥$1k/≥$100",KM_CACHE.standard,COLORS[0]]);
+  if(mode!=="standard")series.push(["Strict ≥$10k/≥$1k",KM_CACHE.strict,COLORS[2]]);
+  const W=980,H=300,P={l:52,r:30,t:14,b:38},maxDay=KM_CACHE.standard.rows.length-1;
+  const x=d=>P.l+(W-P.l-P.r)*d/maxDay, y=v=>P.t+(H-P.t-P.b)*(1-v);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Kaplan-Meier persistence curves, baseline-alive mints, absence censored">`;
+  [0,.25,.5,.75,1].forEach(v=>{s+=`<line x1="${P.l}" x2="${W-P.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e2e5eb"/><text x="${P.l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#5c6270">${Math.round(v*100)}%</text>`;});
+  for(let d=0;d<=maxDay;d++)s+=`<text x="${x(d)}" y="${H-12}" text-anchor="middle" font-size="12" fill="#5c6270">day ${d}</text>`;
+  series.forEach(([name,km,col])=>{
+    const rows=km.rows;
+    // Greenwood 95% band (step)
+    let band=`M${x(0)},${y(rows[0].ci95[1])}`;
+    for(let j=1;j<rows.length;j++)band+=` L${x(rows[j].day)},${y(rows[j-1].ci95[1])} L${x(rows[j].day)},${y(rows[j].ci95[1])}`;
+    band+=` L${x(maxDay)},${y(rows[rows.length-1].ci95[0])}`;
+    for(let j=rows.length-1;j>=1;j--)band+=` L${x(rows[j].day)},${y(rows[j].ci95[0])} L${x(rows[j-1].day)},${y(rows[j].ci95[0])}`;
+    s+=`<path d="${band} Z" fill="${col}" opacity="0.13"/>`;
+    let d=`M${x(0)},${y(1)}`;
+    for(let j=1;j<rows.length;j++)d+=` L${x(rows[j].day)},${y(rows[j-1].survival)} L${x(rows[j].day)},${y(rows[j].survival)}`;
+    s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
+    rows.forEach(r=>{if(r.censored&&r.day>0)s+=`<text x="${x(r.day)}" y="${y(r.survival)-6}" text-anchor="middle" font-size="11" fill="${col}">+${r.censored}</text>`;});
+  });
+  $("km").innerHTML=s+"</svg>";
+  $("kmLegend").innerHTML=series.map(([name,km,col])=>`<span><span class="sw" style="background:${col}"></span>${name}: S(${maxDay})=${(100*km.rows[maxDay].survival).toFixed(1)}% (baseline-alive n=${km.baseline_alive}, never re-observed ${km.never_reobserved_censored_day0} censored day 0)</span>`).join("");
+  const tbl=series.map(([name,km])=>`<div class="table-wrap"><table><caption class="mut" style="text-align:left">${name} — at-risk table</caption><tr><th>Day</th>${km.rows.map(r=>`<td>${r.day}</td>`).join("")}</tr><tr><th>At risk</th>${km.rows.map(r=>`<td>${r.at_risk}</td>`).join("")}</tr><tr><th>Events</th>${km.rows.map(r=>`<td>${r.events}</td>`).join("")}</tr><tr><th>Censored</th>${km.rows.map(r=>`<td>${r.censored}</td>`).join("")}</tr><tr><th>S(t)</th>${km.rows.map(r=>`<td>${(100*r.survival).toFixed(1)}%</td>`).join("")}</tr></table></div>`).join("");
+  $("kmNote").textContent=`Discrete-time KM, ${KM_CACHE.from} → ${KM_CACHE.to}, baseline-alive cohort.`;
+  $("kmExplain").innerHTML=`Event = first archive day re-observed inactive (absorbing convention, revivals ignored); absence = censoring at last re-observation (+n marks), <b>never death</b>. Never-re-observed mints are censored at day 0 and enter no risk set, and censoring is plausibly informative (strata rotate) — so S(t) is conditional persistence, <b>not</b> unconditional survival; read with Manski [41.7%, 96.1%] / IPW 89.7% above. Shaded band = Greenwood 95% CI. Reproduce: <span class="mono">python3 scripts/longitudinal.py</span> → <span class="mono">data/longitudinal.json</span> (km).`+tbl;
 }
 
 function renderFailureModes(){
@@ -799,7 +783,11 @@ function buildMintShareUrl(){
   return mint&&BASE58_RE.test(mint)?`${base}?mint=${encodeURIComponent(mint)}`:base;
 }
 
-let calcCardSvg="";
+let calcCardSvg=""; let lastVerdictText="";
+function rememberMint(mint){try{let r=JSON.parse(localStorage.getItem("atlasRecentMints")||"[]").filter(m=>m!==mint);r.unshift(mint);localStorage.setItem("atlasRecentMints",JSON.stringify(r.slice(0,5)));renderRecentMints();}catch(_){}}
+function renderRecentMints(){const el=$("recentMints");if(!el)return;let r=[];try{r=JSON.parse(localStorage.getItem("atlasRecentMints")||"[]");}catch(_){}
+ el.innerHTML=r.length?`<span class="mut">Recent:</span>`+r.map(m=>`<button type="button" class="chip" data-recent="${esc(m)}">${esc(m.slice(0,8))}…</button>`).join(""):"";
+ el.querySelectorAll("[data-recent]").forEach(b=>b.onclick=()=>{$("calcMint").value=b.dataset.recent;runCalc(true);});}
 async function runCalc(syncUrl=true){
   const mint=$("calcMint").value.trim();
   if(mint&&!BASE58_RE.test(mint)){
@@ -839,8 +827,10 @@ async function runCalc(syncUrl=true){
     }
   }
 
-  const lp=found?found.launchpad:$("calcLp").value;
-  const band=found?found.liquidity_band:$("calcBand").value;
+  const KNOWN_ESTABLISHED={"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v":"USDC","Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB":"USDT","So11111111111111111111111111111111111111112":"wSOL"};
+  const established=mint?KNOWN_ESTABLISHED[mint]:null;
+  const lp=established?"raydium-clmm":(found?found.launchpad:$("calcLp").value);
+  const band=established?">$100k":(found?found.liquidity_band:$("calcBand").value);
   if(found){$("calcLp").value=lp;$("calcBand").value=band;$("calcMintAuth").checked=found.mint_authority_active===true;$("calcFreezeAuth").checked=found.freeze_authority_active===true;}
   const exactCohort=TOKENS.filter(t=>t.launchpad===lp&&t.liquidity_band===band);
   const lpCohort=TOKENS.filter(t=>t.launchpad===lp);
@@ -871,7 +861,7 @@ async function runCalc(syncUrl=true){
   // Transparent 0-100 risk score (higher = riskier). Components sum to <=100.
   const bandPts={"<$1k":12,"$1k–10k":8,"$10k–100k":4,">$100k":0}[band]??6;
   const authPts=(ma?12:0)+(fa?12:0);
-  const activityPts=found?(isStdActive(found)?0:9):4;
+  const activityPts=established?0:(found?(isStdActive(found)?0:9):4);
   const mortalityPts=Math.round((100-s7)*0.55);
   const riskScore=Math.max(0,Math.min(100,mortalityPts+authPts+bandPts+activityPts));
   const riskLabel=riskScore<35?"LOWER RISK":riskScore<=65?"ELEVATED RISK":"HIGH RISK";
@@ -894,7 +884,7 @@ async function runCalc(syncUrl=true){
     :`<span class="pill mid">Cohort-based estimate</span> <strong>Cohort forecast (not an individual prediction):</strong> ${esc(baseLabel)} (n=${f7.n} aged ≥7d; shrunk toward overall cohort prior k=10).`}
   ${lowSample?` <span class="pill mid">Low n (&lt;30): high uncertainty — cohort estimate only</span>`:""}${authorityUnknown?` <span class="pill bad">Authority UNKNOWN — not verified safe</span>`:""}
   ${rpcNote?`<br><span class="mut">${esc(rpcNote)}</span>`:""}
-  ${riskNote?`<br><span class="mut">${esc(riskNote)}</span>`:""}${mint?`<br><a href="https://solscan.io/token/${esc(mint)}" target="_blank" rel="noopener">View mint on Solscan ↗</a>`:""}</p>
+  ${established?`<br><span class="mut">Established multi-pool asset (${esc(established)}): single deepest-pool band is not representative of summed liquidity, so band/activity are set to the established-asset floor and the long-tail cohort forecast does not apply as an individual prediction.</span>`:""}${riskNote?`<br><span class="mut">${esc(riskNote)}</span>`:""}${mint?`<br><a href="https://solscan.io/token/${esc(mint)}" target="_blank" rel="noopener">View mint on Solscan ↗</a>`:""}</p>
   <div class="grid">
     <div class="card kpi"><div class="v">${fmtPct(s1)}</div><div class="l">shrunk forecast day 1</div><div class="ci">raw ${fmtPct(f1.raw)} (${f1.alive}/${f1.n})</div></div>
     <div class="card kpi"><div class="v">${fmtPct(s7)}</div><div class="l">shrunk forecast day 7</div><div class="ci">raw ${fmtPct(f7.raw)} ${fmtCI(f7.alive,f7.n)}</div></div>
@@ -909,6 +899,8 @@ async function runCalc(syncUrl=true){
   <div class="row" style="margin-top:8px"><button id="dlCalcPng" type="button">Download token card PNG</button></div>
   <div style="margin-top:12px">${calcCardSvg}</div>`;
 
+  lastVerdictText=mint?`${title}: Risk ${riskScore}/100 ${riskLabel}, forecast active day7 ${fmtPct(s7)} (cohort-based, not individual prediction). Check: ${buildMintShareUrl()}`:"";
+  if(mint)rememberMint(mint);
   $("dlCalcPng").onclick=()=>{
     const xml=new XMLSerializer().serializeToString($("calcCard"));
     const img=new Image();
@@ -963,7 +955,7 @@ function cardSvg(name,list){
 }
 
 const INSIGHTS={
- front:{title:"Mortality is front-loaded",big:"91.5%",sub:"of alive, re-observed pools stayed alive over 4 days (151/165; 165/362 re-observed; IPW 89.7%)",foot:"Same-mint follow-up, 3,897 mints ever, 8-12 Dec 2026 · Manski [41.7%,96.1%] not a CI · Absence = censoring",post:"Mortality is front-loaded: alive Solana pools persisted 91.5% over 4 days (151/165 re-observed of 362 baseline-alive; IPW 89.7%; Manski [41.7%,96.1%] not a CI). Birth-cohort survival is 0.4-2.3% — both true, different denominators. Long-Tail Mortality Atlas:"},
+ front:{title:"Mortality is front-loaded",big:"91.5%",sub:"of alive, re-observed pools stayed alive over 4 days (151/165; 165/362 re-observed; IPW 89.7% (restricted: strata with re-observation only, 277/362 baseline-alive; newest stratum 85 excluded — positivity limit))",foot:"Same-mint follow-up, 3,897 mints ever, 8-12 Dec 2026 · Manski [41.7%,96.1%] not a CI · Absence = censoring",post:"Mortality is front-loaded: alive Solana pools persisted 91.5% over 4 days (151/165 re-observed of 362 baseline-alive; IPW 89.7% (restricted: strata with re-observation only, 277/362 baseline-alive; newest stratum 85 excluded — positivity limit); Manski [41.7%,96.1%] not a CI). Birth-cohort survival is 0.4-2.3% — both true, different denominators. Long-Tail Mortality Atlas:"},
  inflation:{title:"'Alive' can mean 99.2% or 0.4%",big:"3.6x / 12-69x",sub:"definition inflation in one sample (99.2% quoted -> 27.7% standard, n=592 aged >=7d); indexed vs birth-cohort gap",foot:"Same 592 pools, five definitions published · Data: CoinGecko + Solana RPC",post:"'Alive' can mean 99.2% or 0.4%. Same 592 Solana pools: 99.2% still quoted, 27.7% standard-active, 0.4-2.3% birth-cohort. Definition inflation 3.6x-69x. Long-Tail Mortality Atlas:"},
  funnel:{title:"The mortality funnel",big:"1,235 -> 164",sub:"tokens sampled -> alive aged >=7d (27.7%, 164/592) -> 139 alive aged >=30d (25.4%)",foot:"5 CoinGecko megafilter strata, 2026-12-12 · Indexed sample, not a launch cohort",post:"Solana long-tail funnel: 1,235 tokens sampled, 164/592 alive at >=7d (27.7% indexed-sample), 139/547 at >=30d. Mortality is front-loaded. Long-Tail Mortality Atlas:"}
 };
@@ -1064,14 +1056,14 @@ function renderBrief(){
   $("briefBody").innerHTML=`<ul class="brief-list">
     <li><strong>Headline activity:</strong> <strong>${fmtPct(s7.rate)}</strong> (${s7.alive}/${s7.n}) active at ≥7d; <strong>${fmtPct(s30.rate)}</strong> (${s30.alive}/${s30.n}) at ≥30d (Standard: reserve ≥ $1k &amp; 24h vol ≥ $100).</li>
     <li><strong>Launchpad spread (n ≥ 20 aged ≥7d):</strong> Best <strong>${best?`${esc(best.k)} ${fmtPct(best.r.rate)} (${best.r.alive}/${best.r.n})`:"—"}</strong> vs. weakest <strong>${worst?`${esc(worst.k)} ${fmtPct(worst.r.rate)} (${worst.r.alive}/${worst.r.n})`:"—"}</strong>.</li>
-    <li><strong>Front-loaded mortality:</strong> alive pools persisted <strong>91.5% (151/165)</strong> over 4 days same-mint follow-up (conditional on re-observation: 165/362 baseline-alive re-observed; IPW 89.7%; Manski bounds [41.7%, 96.1%] (assumption-free bounds, not a CI)); “alive” definitions inflate survival <strong>3.6×</strong> (99.2%→27.7% on n=592).</li>
+    <li><strong>Front-loaded mortality:</strong> alive pools persisted <strong>91.5% (151/165)</strong> over 4 days same-mint follow-up (conditional on re-observation: 165/362 baseline-alive re-observed; IPW 89.7% (restricted: strata with re-observation only, 277/362 baseline-alive; newest stratum 85 excluded — positivity limit); Manski bounds [41.7%, 96.1%] (assumption-free bounds, not a CI)); “alive” definitions inflate survival <strong>3.6×</strong> (99.2%→27.7% on n=592).</li>
     <li><strong>Phantom / ghost reserves:</strong> <strong>${phantomCount}</strong> pools report ≥$10M reserve with &lt;$100 24h volume (stale CLMM quotes).</li>
     <li><strong>Sample caveat:</strong> 5 CoinGecko <span class="mono">/onchain/pools/megafilter</span> strata (not a random launch cohort); single snapshot (<span class="mono">death_day</span> null). <a href="${CANONICAL_DEMO_URL}" target="_blank" rel="noopener">Live Atlas ↗</a></li>
   </ul>`;
 
   const bestShort=best?`${best.k} ${best.r.rate.toFixed(1)}%`:"—";
   const worstShort=worst?`${worst.k} ${worst.r.rate.toFixed(1)}%`:"—";
-  let x=`“Alive” = 99.2%, 27.7% or 0.4% — same Solana tokens, different definitions (3.6x inflation). Indexed >=7d active ${s7.rate.toFixed(1)}% (${s7.alive}/${s7.n}); alive pools persist 91.5% (151/165 re-observed; IPW 89.7%)/4d. Mortality is front-loaded. ${CANONICAL_DEMO_URL}`;
+  let x=`“Alive” = 99.2%, 27.7% or 0.4% — same Solana tokens, different definitions (3.6x inflation). Indexed >=7d active ${s7.rate.toFixed(1)}% (${s7.alive}/${s7.n}); alive pools persist 91.5% (151/165 re-observed; IPW 89.7% (restricted: strata with re-observation only, 277/362 baseline-alive; newest stratum 85 excluded — positivity limit))/4d. Mortality is front-loaded. ${CANONICAL_DEMO_URL}`;
   if(x.length>280){
     x=`Solana Mortality (${snapDate}, n=${TOKENS.length}): 7d ${s7.rate.toFixed(1)}% (${s7.alive}/${s7.n}), 30d ${s30.rate.toFixed(1)}% (${s30.alive}/${s30.n}). ${bestShort} vs ${worstShort}. ${phantomCount} phantom pools. 5 strata. ${CANONICAL_DEMO_URL}`;
   }
@@ -1166,7 +1158,7 @@ async function init(){
 
   const s7=survival(TOKENS,7);
   $("heroCount").textContent=`${TOKENS.length.toLocaleString()} Solana tokens`;
-  $("heroLead").innerHTML=`Only <strong>${fmtPct(s7.rate)} (${s7.alive}/${s7.n})</strong> of Solana pools aged ≥7d remain active across <strong id="heroCount">${TOKENS.length.toLocaleString()} Solana tokens</strong> (5 CoinGecko megafilter strata, ${SNAP.meta.generated_at.slice(0,10)}). This is an indexed-sample rate, <b>not</b> birth-cohort launch survival (~0.4–2.3% in cohort studies). <strong>Mortality is front-loaded:</strong> alive pools stayed alive <strong>91.5% (151/165)</strong> over 4 days of same-mint follow-up — <strong>conditional on re-observation: 165/362 baseline-alive re-observed; IPW 89.7%; Manski bounds [41.7%, 96.1%] (assumption-free bounds, not a CI)</strong>. For traders, researchers and journalists who need a denominator they can cite.`;
+  $("heroLead").innerHTML=`Only <strong>${fmtPct(s7.rate)} (${s7.alive}/${s7.n})</strong> of Solana pools aged ≥7d remain active across <strong id="heroCount">${TOKENS.length.toLocaleString()} Solana tokens</strong> (5 CoinGecko megafilter strata, ${SNAP.meta.generated_at.slice(0,10)}). This is an indexed-sample rate, <b>not</b> birth-cohort launch survival (~0.4–2.3% in cohort studies). <strong>Mortality is front-loaded:</strong> alive pools stayed alive <strong>91.5% (151/165)</strong> over 4 days of same-mint follow-up — <strong>conditional on re-observation: 165/362 baseline-alive re-observed; IPW 89.7% (restricted: strata with re-observation only, 277/362 baseline-alive; newest stratum 85 excluded — positivity limit); Manski bounds [41.7%, 96.1%] (assumption-free bounds, not a CI)</strong>. For traders, researchers and journalists who need a denominator they can cite.`;
   renderFreshness();
   $("rpcBadge").textContent=`Solana RPC verified: mint authority active ${TOKENS.filter(t=>t.mint_authority_active===true).length}/${TOKENS.length} · freeze ${TOKENS.filter(t=>t.freeze_authority_active===true).length}/${TOKENS.length}`;
   $("aliveDef").textContent="$"+SNAP.meta.alive_definition.min_reserve_usd.toLocaleString()+
@@ -1204,6 +1196,7 @@ async function init(){
   if(mintParam){
     $("calcMint").value=mintParam.trim();
     await runCalc(false);
+    $("calcSection").scrollIntoView({behavior:"smooth",block:"start"});
   }else{
     await runCalc(false);
   }
@@ -1218,7 +1211,9 @@ async function init(){
   $("heroPasteCta").onclick=()=>{$("calcSection").scrollIntoView({behavior:"smooth",block:"start"});$("calcMint").focus();};
   $("copyXBtn").onclick=()=>copyTextWithFallback(LATEST_X_TEXT,$("briefStatus"),`Copied for X (${LATEST_X_TEXT.length}/280 chars)`,"copyFallbackWrap","copyFallbackInput");
   $("copyEmbedBtn").onclick=()=>copyTextWithFallback(EMBED_IFRAME_HTML,$("briefStatus"),"Copied <iframe> embed code","copyFallbackWrap","copyFallbackInput");
-  $("copyMintLinkBtn").onclick=()=>copyTextWithFallback(buildMintShareUrl(),$("mintLinkStatus"),"Copied mint link");
+  $("copyMintLinkBtn").onclick=()=>copyTextWithFallback(buildMintShareUrl(),$("mintLinkStatus"),"Copied ?mint= link");
+  $("copyVerdictBtn").onclick=()=>copyTextWithFallback(lastVerdictText||buildMintShareUrl(),$("mintLinkStatus"),"Copied verdict + link");
+  renderRecentMints();
   $("waffle7Btn").onclick=()=>renderWaffle(7);
   $("waffle30Btn").onclick=()=>renderWaffle(30);
   $("curveMode").onchange=renderCurves;
