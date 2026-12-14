@@ -7,7 +7,7 @@ A cohort survival and market-structure study for the CoinGecko Long Tail hackath
 ## Live Demo
 
 - **Live demo:** https://kamfaichoi.github.io/long-tail-mortality-atlas/
-- **Demo video:** https://github.com/kamfaichoi/long-tail-mortality-atlas/releases/download/demo-v5/long-tail-mortality-atlas-demo-v5.mp4 (V5 cut with 2026-12-12 figures; release: https://github.com/kamfaichoi/long-tail-mortality-atlas/releases/tag/demo-v5)
+- **Demo video:** https://youtu.be/L9hcb7Iladw (V5 cut with 2026-12-12 figures; MP4 mirror: https://github.com/kamfaichoi/long-tail-mortality-atlas/releases/tag/demo-v5)
 - **Snapshot:** `2026-12-12` (`n = 1,235` unique Solana tokens across 5 CoinGecko strata; not a random launch cohort)
 
 ![Dashboard overview and Paste-a-Mint calculator](screenshots/dashboard-live.png)
